@@ -3117,12 +3117,13 @@ function parseMoneySms(raw) {
   let who = "";
   const vpa = text.match(/\b([a-z][a-z0-9._\-]{1,40})@([a-z][a-z0-9]{1,15})\b/i); // a UPI ID names the person or shop best
   if (vpa) who = titleCase(vpa[1].replace(/[._\-\d]+/g, " ").trim()).slice(0, 40);
-  for (const re of who ? [] : pats) {
-    const r = text.match(re); if (!r) continue;
+  // Try every place a pattern matches (e.g. SBI says "credited by 500.00 ... trf from Mr RAVI KUMAR").
+  const tries = who ? [] : pats.flatMap(re => [...text.matchAll(new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g"))]);
+  for (const r of tries) {
     let w = r[1].trim();
-    if (/^(your|a\/c|ac|acct|account|xx|\*|beneficiary)/i.test(w) || /^[x*\d\s]+$/i.test(w)) continue;
+    if (/^(your|a\/c|ac|acct|account|xx|\*|beneficiary|other services)/i.test(w) || /^[x*\d\s.,]+$/i.test(w) || /^(rs\.?|inr|₹)\s*[\d,]/i.test(w)) continue;
     if (w.includes("@")) w = w.split("@")[0].replace(/[._\-\d]+/g, " ").trim();
-    w = w.replace(/\s+/g, " ").replace(/^(neft|imps|rtgs|upi|ach|nach|ecs)\s+/i, "").trim();
+    w = w.replace(/\s+/g, " ").replace(/^(neft|imps|rtgs|upi|ach|nach|ecs)\s+/i, "").replace(/^(mr|mrs|ms|miss|shri|smt|sri|dr|m\/s)\.?\s+/i, "").trim();
     if (w.length >= 2) { who = titleCase(w).slice(0, 40); break; }
   }
   // Date written in the message, else today.
@@ -3178,7 +3179,7 @@ window.daybellSharedText = text => {
   $("#txMethod").value = r.method;
   const dup = S.money.find(x => +x.amount === r.amount && x.type === r.type && x.date === r.date && (!r.who || (x.note || "").toLowerCase() === r.who.toLowerCase()));
   $("#txShareHead").textContent = dup ? `This looks already saved (${dup.note || dup.category}, ${money(dup.amount)}). Save again only if it's a second payment.`
-    : `Filled in from the shared message. Check it and tap Save.`;
+    : `Filled in from the message. Check it and tap Save.`;
   $("#txShareMsg").textContent = `“${r.text.slice(0, 160)}${r.text.length > 160 ? "…" : ""}”`;
   $("#txShare").className = "txshare" + (dup ? " warn" : ""); $("#txShare").hidden = false;
 };
