@@ -25,7 +25,7 @@ Turn features on or off in **Settings → Features**. Only the ones you turn on 
 3. Go to **Settings → Phone permissions**. If anything is missing, tap **Fix**. If it asks for unrestricted battery, **Fix** opens the battery list: find Dayco and choose **Don't optimise** (on Xiaomi, Oppo, Vivo and Samsung, set battery use to **Unrestricted**).
 4. Tap **Test**, then lock the phone. The test alarm rings within 10 seconds.
 
-Everything is stored on the phone only. The app has no internet permission, so your data can't leave the phone. (Its two fonts, Bricolage Grotesque and Figtree, are built in under the SIL Open Font License.)
+Everything is stored on the phone only. **Settings → Backup & restore** saves everything to one file (keep it in Google Drive, for example) and restores it on a new or reinstalled phone, after showing what's in the file. The app has no internet permission, so your data can't leave the phone. (Its two fonts, Bricolage Grotesque and Figtree, are built in under the SIL Open Font License.)
 
 ## Project layout
 
