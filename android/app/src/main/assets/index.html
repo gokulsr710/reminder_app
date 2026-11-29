@@ -408,6 +408,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
 .srow .l{min-width:0}
 .srow .l strong{display:block;font-weight:600}
 .srow .l span{font-size:13px;color:var(--muted)}
+.srow .btn{white-space:nowrap;flex:none}
 .srow select,.srow input{width:auto;max-width:48%}
 .switch{position:relative;width:52px;height:32px;flex:none}
 .switch input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
@@ -648,8 +649,15 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
       <div class="srow"><div class="l"><strong>Money sound effects</strong><span>Cash register sound for income, whoosh for expenses</span></div>
         <label class="switch"><input type="checkbox" id="setMoneySound" aria-label="Money sound effects"><span></span></label></div>
     </div>
+    <div class="sechead"><h2>Backup &amp; restore</h2></div>
+    <div class="set">
+      <div class="srow"><div class="l"><strong>Back up</strong><span id="backupInfo">Save everything to a file you keep, such as in Google Drive</span></div>
+        <button class="btn small primary" id="backupBtn">Back up</button></div>
+      <div class="srow"><div class="l"><strong>Restore</strong><span>Load a Dayco backup file. You'll see what's in it before anything changes.</span></div>
+        <button class="btn small ghost" id="restoreBtn">Restore</button></div>
+    </div>
     <div class="set" id="permBox" hidden style="margin-top:14px"><div class="srow"><div class="l"><strong>Phone permissions</strong><span id="permText">Checking…</span></div><button class="btn small primary" id="permFix">Fix</button></div></div>
-    <p class="note">Dayco uses your phone's alarm system, so reminders ring with sound and voice even when the app is closed or the phone is locked. Everything is saved on this phone only. If your phone maker adds extra battery saving, set Dayco's battery use to Unrestricted.</p>
+    <p class="note">Dayco uses your phone's alarm system, so reminders ring with sound and voice even when the app is closed or the phone is locked. Everything is saved on this phone only, so use Back up to keep a copy. If your phone maker adds extra battery saving, set Dayco's battery use to Unrestricted.</p>
   </section>
 </div>
 
@@ -1126,7 +1134,7 @@ function showTab(tab) {
   fab.hidden = !["tasks", "money", "body", "notes"].includes(tab);
   fab.classList.toggle("money", tab === "money");
   fab.querySelector("span").textContent = tab === "money" ? "Add entry" : tab === "body" ? "Log weight" : tab === "notes" ? "New note" : "New task";
-  if (tab === "set") { syncSettingsUI(); renderFeatureList(); }
+  if (tab === "set") { syncSettingsUI(); renderFeatureList(); paintBackupInfo(); }
   try { sessionStorage.setItem("daybell-tab", tab); } catch (e) {}
   render(); window.scrollTo(0, 0);
 }
@@ -2933,6 +2941,54 @@ $("#setBudget").oninput = e => { const v = Math.round(+e.target.value); if (v >=
 $("#testAlarm").onclick = () => {
   if (!NATIVE) return;
   NATIVE.testAlarm(); toast("Test alarm in 10 seconds. Close the app or lock your phone to try it.");
+};
+
+/* ---------- backup & restore ---------- */
+const BACKUP_KEYS = ["tasks", "meals", "myFoods", "money", "water", "body", "notes", "noteLabels", "settings"];
+function paintBackupInfo() {
+  const lb = S.settings.lastBackup;
+  $("#backupInfo").textContent = lb ? `Last backup: ${new Date(lb).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}`
+    : "Not backed up yet. Save everything to a file you keep, such as in Google Drive.";
+}
+function backupCounts(d) {
+  const n = (a, w) => { const c = (a || []).length; return c ? `${c} ${w}${c === 1 ? "" : "s"}` : ""; };
+  const waterDays = Object.keys(d.water || {}).filter(k => (d.water[k] || []).length).length;
+  return [n(d.tasks, "task"), n((d.notes || []).filter(x => !x.trashed), "note"), n(d.meals, "food entry").replace("entrys", "entries"),
+    n(d.money, "money entry").replace("entrys", "entries"), n((d.body || {}).entries, "weigh-in"), waterDays ? `${waterDays} day${waterDays === 1 ? "" : "s"} of water` : ""]
+    .filter(Boolean).join(", ") || "no entries yet";
+}
+$("#backupBtn").onclick = () => {
+  const data = {}; BACKUP_KEYS.forEach(k => { data[k] = S[k]; });
+  const file = { app: "Dayco", kind: "backup", format: 1, created: new Date().toISOString(), data };
+  const name = `Dayco-backup-${today()}.json`;
+  if (!NATIVE || !NATIVE.saveBackup) { toast("Backup works in the Dayco phone app"); return; }
+  window.__pendingBackupAt = Date.now();
+  NATIVE.saveBackup(name, JSON.stringify(file));
+};
+$("#restoreBtn").onclick = () => { if (NATIVE && NATIVE.openBackup) NATIVE.openBackup(); else toast("Restore works in the Dayco phone app"); };
+window.daybellBackupDone = (ok, msg) => {
+  if (ok && window.__pendingBackupAt) { S.settings.lastBackup = window.__pendingBackupAt; saveLocal(); paintBackupInfo(); }
+  window.__pendingBackupAt = null;
+  toast(msg);
+};
+window.daybellRestoreData = async text => {
+  let file;
+  try { file = JSON.parse(text); } catch (e) { return toast("That file isn't a Dayco backup"); }
+  if (!file || file.app !== "Dayco" || file.kind !== "backup" || typeof file.data !== "object" || !file.data) return toast("That file isn't a Dayco backup");
+  const when = file.created ? new Date(file.created).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : "an unknown date";
+  const choice = await askScope("Restore this backup?", `Backup from ${when}: ${backupCounts(file.data)}. Everything now on this phone (${backupCounts(S)}) will be replaced.`,
+    [["restore", "Replace with this backup", "dangertxt"]]);
+  if (choice !== "restore") return;
+  const before = JSON.stringify(Object.fromEntries(BACKUP_KEYS.map(k => [k, S[k]])));
+  const keepBackupDate = S.settings.lastBackup;
+  const d = file.data, fresh = { tasks: [], meals: [], myFoods: {}, money: [], water: {}, body: { entries: [] }, notes: [], noteLabels: [] };
+  Object.keys(fresh).forEach(k => { S[k] = d[k] != null ? d[k] : fresh[k]; });
+  S.settings = Object.assign({}, S.settings, d.settings || {}, { lastBackup: keepBackupDate });
+  saveLocal(); applyTheme(); applyFeatures(); syncSettingsUI(); showTab("set");
+  toast("Backup restored", () => {
+    const o = JSON.parse(before); BACKUP_KEYS.forEach(k => { S[k] = o[k]; });
+    saveLocal(); applyTheme(); applyFeatures(); syncSettingsUI(); render();
+  });
 };
 
 /* ---------- boot ---------- */

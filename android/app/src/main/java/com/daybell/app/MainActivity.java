@@ -31,7 +31,7 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private WebView web;
     private FrameLayout root;
-    private static final int REQ_SAVE = 42;
+    private static final int REQ_SAVE = 42, REQ_BACKUP = 43, REQ_RESTORE = 44;
     private byte[] pendingFile;
     private String pendingName;
 
@@ -157,8 +157,50 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.daybellExported && window.daybellExported(" + ok + "," + JSONObject.quote(msg) + ")", null);
     }
 
+    /** Backup: let the person choose where to save the file (Drive, Downloads, ...). */
+    private void startBackup(String name, String json) {
+        pendingFile = json.getBytes(StandardCharsets.UTF_8);
+        pendingName = name;
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/json").putExtra(Intent.EXTRA_TITLE, name);
+        try { startActivityForResult(i, REQ_BACKUP); } catch (Exception e) { pendingFile = null; backupResult(false, "Couldn't open the file picker"); }
+    }
+
+    private void startRestore() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream"});
+        try { startActivityForResult(i, REQ_RESTORE); } catch (Exception e) { backupResult(false, "Couldn't open the file picker"); }
+    }
+
+    private void backupResult(boolean ok, String msg) {
+        if (web == null) return;
+        web.evaluateJavascript("window.daybellBackupDone && window.daybellBackupDone(" + ok + "," + JSONObject.quote(msg) + ")", null);
+    }
+
+    private void handleBackupResult(int req, int result, Intent data) {
+        Uri uri = data != null ? data.getData() : null;
+        if (req == REQ_BACKUP) {
+            byte[] bytes = pendingFile; pendingFile = null;
+            if (result != RESULT_OK || uri == null || bytes == null) { backupResult(false, "Backup cancelled"); return; }
+            try (OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+                out.write(bytes);
+                backupResult(true, "Backup saved: " + pendingName);
+            } catch (Exception e) { backupResult(false, "Couldn't save the backup"); }
+            return;
+        }
+        if (result != RESULT_OK || uri == null) return;
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            byte[] b = new byte[16384]; int n; long total = 0;
+            while ((n = in.read(b)) > 0) { total += n; if (total > 30L * 1024 * 1024) throw new Exception("too big"); buf.write(b, 0, n); }
+            String text = buf.toString(StandardCharsets.UTF_8.name());
+            web.evaluateJavascript("window.daybellRestoreData && window.daybellRestoreData(" + JSONObject.quote(text) + ")", null);
+        } catch (Exception e) { backupResult(false, "Couldn't read that file"); }
+    }
+
     @Override protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
+        if (req == REQ_BACKUP || req == REQ_RESTORE) { handleBackupResult(req, result, data); return; }
         if (req != REQ_SAVE) return;
         byte[] bytes = pendingFile;
         pendingFile = null;
@@ -243,6 +285,8 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
             runOnUiThread(MainActivity.this::applyBars);
         }
+        @JavascriptInterface public void saveBackup(String name, String json) { runOnUiThread(() -> startBackup(name, json)); }
+        @JavascriptInterface public void openBackup() { runOnUiThread(MainActivity.this::startRestore); }
         @JavascriptInterface public void exportReport(String fmt, String name, String json) {
             runOnUiThread(() -> startExport(fmt, name, json));
         }
