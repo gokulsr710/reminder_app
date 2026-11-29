@@ -329,7 +329,7 @@ body.noscroll{overflow:hidden}
 .lvl.done .chk{background:var(--water);border-color:var(--water);color:#fff}
 .lvl .lt{flex:1;min-width:0;display:grid;line-height:1.25;border:0;background:transparent;text-align:left;padding:0}
 .lvl .lt b svg{color:var(--muted);vertical-align:-1px}
-.lvl .lt b{font-weight:700;font-size:15px}
+.lvl .lt b{font-weight:700;font-size:15px;white-space:nowrap}
 .lvl .lt span{font-size:12px;color:var(--muted)}
 .lvl .x{width:28px;height:28px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;border-radius:8px;flex:none}
 .addlvl{border-radius:999px;justify-self:start}
@@ -375,13 +375,15 @@ body.noscroll{overflow:hidden}
 .anachart path{stroke:var(--bg);stroke-width:2;cursor:pointer;transition:opacity .15s}
 .anachart circle{cursor:pointer}
 .anacentre{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;gap:2px}
-.anacentre b{font:800 22px var(--display)}
+.anacentre b{font:800 22px var(--display);max-width:120px;line-height:1.1;overflow-wrap:anywhere}
+.anacentre b.long{font-size:17px}
 .anacentre span{font-size:12.5px;color:var(--muted);font-weight:600}
 .anahint{text-align:center;color:var(--muted);font-size:12.5px;margin:8px 0 12px}
 .analegend{display:grid;gap:6px}
-.anarow{display:grid;grid-template-columns:12px minmax(0,1fr) 64px 78px 34px;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;text-align:left;color:var(--ink);font:inherit}
+.anarow{display:grid;grid-template-columns:12px minmax(0,1fr) auto 40px;grid-template-areas:'dot nm amt pc' '. bar bar bar';align-items:center;gap:6px 10px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;text-align:left;color:var(--ink);font:inherit}
 .anarow.on{border-color:var(--ink)}
-.anarow i{width:12px;height:12px;border-radius:4px}
+.anarow i{width:12px;height:12px;border-radius:4px;grid-area:dot}
+.anarow .nm{grid-area:nm}.anarow .bar{grid-area:bar}.anarow b{grid-area:amt}.anarow .pc{grid-area:pc}
 .anarow .nm{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .anarow .nm em{display:block;font:500 11.5px var(--body);color:var(--muted);font-style:normal}
 .anarow b{text-align:right}
@@ -399,16 +401,20 @@ body.noscroll{overflow:hidden}
 .anatx,.anameter{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .anatx:first-of-type,.anameter:first-of-type{border-top:0}
 .anatx span{color:var(--muted);font-size:12.5px}
+.anatx.pay{grid-template-columns:minmax(0,1fr) auto 92px}
+.anatx.pay em{text-align:right}
 .anatx b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .anatx em,.anameter em{font-style:normal}
-.anameter{grid-template-columns:96px minmax(0,1fr) auto 38px}
+.anameter{grid-template-columns:88px minmax(24px,1fr) auto 38px}
 .anameter em{color:var(--muted);font-size:12.5px;text-align:right}
 .anadays{width:100%;height:auto;display:block}
 .anadays rect{fill:var(--money)}
 .anadays rect.pk{fill:var(--task-ink)}
 .anadays line.base{stroke:var(--line);stroke-width:1}
 .anadays text{fill:var(--muted);font:600 9px var(--body)}
-.mhead{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:-6px 0 12px}
+.mhead{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-6px 0 12px}
+.mhead .btn{display:flex;align-items:center;justify-content:center;white-space:nowrap;padding-left:8px;padding-right:8px;min-width:0}
+#moneyStats strong{white-space:nowrap}
 #smsBtn{border-radius:999px}
 .cats{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:12px;margin-top:16px}
 .cat{display:grid;gap:5px}
@@ -1155,6 +1161,8 @@ function weekDays(sel) {
   return Array.from({ length: 7 }, (_, i) => addDays(mon, i));
 }
 /* Date strip: pages of weeks you can swipe through; tapping a day selects it. */
+// Rotating the phone or split screen changes the strip's width: keep the selected week in view.
+window.addEventListener("resize", () => document.querySelectorAll(".week").forEach(el => { if (el.clientWidth && el.dataset.wk) el.scrollLeft = 26 * el.clientWidth; }));
 function weekStrip(el, sel, valueFn, color, which) {
   const t = today(), first = weekDays(sel)[0];
   const keepScroll = el.dataset.sel === sel && el.dataset.wk;
@@ -1171,6 +1179,7 @@ function weekStrip(el, sel, valueFn, color, which) {
   el.dataset.sel = sel; el.dataset.wk = "1"; el.dataset.for = which;
   const target = BEFORE * el.clientWidth;
   el.scrollLeft = keepScroll ? prevLeft : target;
+  if (!el.clientWidth) delete el.dataset.wk; // hidden tab: place it properly once it's on screen
   const lbl = el.nextElementSibling, tb = lbl && lbl.querySelector(".todaybtn");
   if (tb) tb.hidden = sel === t;
   // Swiping to another week moves the selected date to the same weekday there, so the date above follows.
@@ -1574,7 +1583,8 @@ function renderWater() {
   $("#waterBig").innerHTML = `<span class="num">${done}</span> of <span class="num">${n}</span> L`;
   const now = new Date(), hm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
   const next = day === today() ? times.find(t => !doneSet.has(t) && t >= hm) : null;
-  $("#waterSub").textContent = done >= n ? "Goal reached. Well done!" : next ? `Next glass at ${fmtTime(next)}` : day === today() ? `${n - done} L still to drink today` : `${n - done} L missed`;
+  const due = day === today() ? times.find(t => !doneSet.has(t) && t < hm) : null;
+  $("#waterSub").textContent = done >= n ? "Goal reached. Well done!" : due ? `${fmtTime(due)} glass is due` : next ? `Next glass at ${fmtTime(next)}` : day === today() ? `${n - done} L still to drink today` : `${n - done} L missed`;
   $("#waterLevels").innerHTML = times.map((t, i) => {
     const isDone = doneSet.has(t);
     let chip = "";
@@ -2459,7 +2469,8 @@ const CATS = {
   income: ["Salary", "Business", "Freelance", "Gift", "Refund", "Interest", "Other"]
 };
 const cur = () => S.settings.currency || "₹";
-const money = n => cur() + (+n || 0).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const money = n => { const v = Math.round((+n || 0) * 100) / 100; return cur() + v.toLocaleString("en-IN", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+const pctOf = (a, total) => { const p = total ? a / total * 100 : 0; return p > 0 && p < 1 ? "<1%" : Math.round(p) + "%"; };
 const shiftMonth = (ym, n) => { const [y, m] = ym.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
 const monthName = ym => { const [y, m] = ym.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }); };
 const txIn = ym => S.money.filter(t => !ym || t.date.slice(0, 7) === ym).sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0));
@@ -2522,7 +2533,7 @@ function renderMoney() {
   const top = T.cats[0] ? T.cats[0][1] : 0;
   $("#moneyCats").hidden = !T.cats.length;
   $("#moneyCats").innerHTML = `<div class="sechead" style="margin:0"><h2>Where it went</h2><span>${T.cats.length} categor${T.cats.length === 1 ? "y" : "ies"}</span></div>` +
-    T.cats.map(([c, a]) => `<div class="cat"><div class="t"><span>${esc(c)}</span><span class="num">${money(a)} · ${Math.round(a / T.expense * 100)}%</span></div><div class="b"><i style="width:${Math.max(3, a / top * 100)}%"></i></div></div>`).join("");
+    T.cats.map(([c, a]) => `<div class="cat"><div class="t"><span>${esc(c)}</span><span class="num">${money(a)} · ${pctOf(a, T.expense)}</span></div><div class="b"><i style="width:${Math.max(3, a / top * 100)}%"></i></div></div>`).join("");
   // All / Expenses / Income filter for the list (the summary above always covers everything)
   const mf = S.settings.moneyFilter || "all";
   const ofType = k => k === "all" ? list : list.filter(t => t.type === k);
@@ -3235,7 +3246,7 @@ function donut(groups, total, kind, sel) {
     const big = e - s > 180 ? 1 : 0, out = g.name === sel ? 6 : 0, dim = sel && g.name !== sel ? ' opacity=".35"' : "";
     const [x1, y1] = pt(R + out, s), [x2, y2] = pt(R + out, e), [x3, y3] = pt(r, e), [x4, y4] = pt(r, s);
     const d = `M${x1.toFixed(2)},${y1.toFixed(2)}A${R + out},${R + out} 0 ${big} 1 ${x2.toFixed(2)},${y2.toFixed(2)}L${x3.toFixed(2)},${y3.toFixed(2)}A${r},${r} 0 ${big} 0 ${x4.toFixed(2)},${y4.toFixed(2)}Z`;
-    paths += `<path d="${d}" fill="${anaColor(kind, g.name)}" fill-rule="evenodd" data-anacat="${esc(g.name)}"${dim}><title>${esc(g.name)}: ${money(g.amount)} (${Math.round(g.amount / total * 100)}%)</title></path>`;
+    paths += `<path d="${d}" fill="${anaColor(kind, g.name)}" fill-rule="evenodd" data-anacat="${esc(g.name)}"${dim}><title>${esc(g.name)}: ${money(g.amount)} (${pctOf(g.amount, total)})</title></path>`;
   });
   return paths;
 }
@@ -3252,8 +3263,9 @@ function renderAnalysis() {
     return;
   }
   const sel = groups.find(g => g.name === ana.sel);
-  const centre = sel ? `<b class="num">${money(sel.amount)}</b><span>${esc(sel.name)} · ${Math.round(sel.amount / total * 100)}%</span>`
-    : `<b class="num">${money(total)}</b><span>${word}</span>`;
+  const lc = a => money(a).length > 9 ? " long" : "";
+  const centre = sel ? `<b class="num${lc(sel.amount)}">${money(sel.amount)}</b><span>${esc(sel.name)} · ${pctOf(sel.amount, total)}</span>`
+    : `<b class="num${lc(total)}">${money(total)}</b><span>${word}</span>`;
   // comparison with last month
   let vs = "";
   if (prevTotal > 0) {
@@ -3288,11 +3300,11 @@ function renderAnalysis() {
     <div class="analegend">${rows.map(g => `<button class="anarow ${g.name === ana.sel ? "on" : ""}" data-anacat="${esc(g.name)}">
       <i style="background:${anaColor(kind, g.name)}"></i><span class="nm">${esc(g.name)}<em>${g.items.length} entr${g.items.length === 1 ? "y" : "ies"}</em></span>
       <span class="bar"><s style="width:${Math.max(2, g.amount / maxG * 100)}%;background:${anaColor(kind, g.name)}"></s></span>
-      <b class="num">${money(g.amount)}</b><em class="pc num">${Math.round(g.amount / total * 100)}%</em></button>`).join("")}</div>
-    ${sel ? `<div class="anasec"><h3>${esc(sel.name)} in ${esc(monthName(ym))}</h3>${sel.items.slice().sort((a, b) => b.amount - a.amount).map(t => `<div class="anatx"><span>${esc(dayLabel(t.date).date)}</span><b>${esc(t.note || t.category)}</b><em class="num">${money(t.amount)}</em></div>`).join("")}</div>` : ""}
+      <b class="num">${money(g.amount)}</b><em class="pc num">${pctOf(g.amount, total)}</em></button>`).join("")}</div>
+    ${sel ? `<div class="anasec"><h3>${esc(sel.name)} in ${esc(monthName(ym))}</h3>${sel.items.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0)).map(t => `<div class="anatx"><span>${esc(dayLabel(t.date).date)}</span><b>${esc(t.note || t.category)}</b><em class="num">${money(t.amount)}</em></div>`).join("")}</div>` : ""}
     <div class="anacards">
       ${vs}
-      <div class="anacard"><span>Biggest category</span><b>${esc(big.name)}</b><em class="num">${money(big.amount)} · ${Math.round(big.amount / total * 100)}%</em></div>
+      <div class="anacard"><span>Biggest category</span><b>${esc(big.name)}</b><em class="num">${money(big.amount)} · ${pctOf(big.amount, total)}</em></div>
       <div class="anacard"><span>Average per day</span><b class="num">${money(Math.round(total / daysSoFar))}</b><em>over ${daysSoFar} day${daysSoFar === 1 ? "" : "s"}</em></div>
       <div class="anacard"><span>Entries</span><b class="num">${groups.reduce((s, g) => s + g.items.length, 0)}</b><em>${kind === "expense" ? "payments" : "credits"}</em></div>
     </div>
@@ -3300,8 +3312,8 @@ function renderAnalysis() {
       <svg viewBox="0 0 ${W} ${H}" class="anadays" aria-hidden="true"><line x1="0" x2="${W}" y1="${H - 14}" y2="${H - 14}" class="base"/>${bars}
         <text x="0" y="${H - 2}">1</text><text x="${W / 2}" y="${H - 2}" text-anchor="middle">${Math.ceil(daysIn / 2)}</text><text x="${W}" y="${H - 2}" text-anchor="end">${daysIn}</text></svg>
       <p class="anahint">Highest: ${money(maxDay)} on ${peak + 1} ${esc(monthName(ym).split(" ")[0])}.</p></div>
-    <div class="anasec"><h3>Top ${kind === "expense" ? "payees" : "payers"}</h3>${top.map(p => `<div class="anatx"><b>${esc(p.n)}</b><span>${p.c}×</span><em class="num">${money(p.a)}</em></div>`).join("")}</div>
-    <div class="anasec"><h3>By payment method</h3>${methods.map(([k, v]) => `<div class="anameter"><span>${esc(k)}</span><span class="bar"><s style="width:${Math.max(2, v / methods[0][1] * 100)}%"></s></span><b class="num">${money(v)}</b><em class="num">${Math.round(v / total * 100)}%</em></div>`).join("")}</div>`;
+    <div class="anasec"><h3>Top ${kind === "expense" ? "payees" : "payers"}</h3>${top.map(p => `<div class="anatx pay"><b>${esc(p.n)}</b><span>${p.c}×</span><em class="num">${money(p.a)}</em></div>`).join("")}</div>
+    <div class="anasec"><h3>By payment method</h3>${methods.map(([k, v]) => `<div class="anameter"><span>${esc(k)}</span><span class="bar"><s style="width:${Math.max(2, v / methods[0][1] * 100)}%"></s></span><b class="num">${money(v)}</b><em class="num">${pctOf(v, total)}</em></div>`).join("")}</div>`;
 }
 function openAnalysis() {
   ana = { ym: view.month, kind: "expense", sel: null };
