@@ -359,7 +359,8 @@ body.noscroll{overflow:hidden}
 #tab-money .summary.pulse-out{animation:pout 1.1s ease-out}
 .fab.money{background:var(--money);color:var(--on-money)}
 /* Money */
-.mhead{display:flex;justify-content:flex-end;margin:-6px 0 12px}
+.mhead{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:-6px 0 12px}
+#smsBtn{border-radius:999px}
 .cats{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:12px;margin-top:16px}
 .cat{display:grid;gap:5px}
 .cat .t{display:flex;justify-content:space-between;gap:10px;font-size:14px}
@@ -386,6 +387,9 @@ body.noscroll{overflow:hidden}
 .catpick span{display:block;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600}
 .catpick input:checked + span{background:var(--money);border-color:var(--money);color:var(--on-money)}
 .catpick input:focus-visible + span{outline:2px solid var(--money);outline-offset:2px}
+.smssteps{margin:0;padding-left:20px;display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
+.smssteps b{color:var(--ink)}
+#smsText{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14.5px;resize:vertical;min-height:110px}
 .txshare{display:grid;gap:4px;background:color-mix(in srgb,var(--task) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--task) 35%,transparent);border-radius:12px;padding:10px 12px;font-size:13px}
 .txshare b{font-size:13.5px}
 .txshare span{color:var(--muted);font-style:italic;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -596,7 +600,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
       <h1 id="moneyTitle"></h1>
       <button class="iconbtn" data-mshift="1" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
-    <div class="mhead"><button class="btn small ghost" id="exportBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export PDF / Excel</button></div>
+    <div class="mhead"><button class="btn small primary" id="smsBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Add from SMS</button><button class="btn small ghost" id="exportBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export PDF / Excel</button></div>
     <div class="summary">
       <div class="pig" id="moneyRing"></div>
       <div class="sumtext">
@@ -607,7 +611,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
     </div>
     <div class="cats" id="moneyCats"></div>
     <div class="sechead"><h2>Transactions</h2><span id="moneyCount"></span></div>
-    <p class="smshint">Tip: in your SMS app, long-press a bank or UPI message → Share → Dayco to add it here.</p>
+    <p class="smshint">Tip: copy a bank or UPI message in your SMS app, then tap <b>Add from SMS</b> and paste it.</p>
     <div class="list" id="moneyList"></div>
   </section>
 
@@ -772,6 +776,23 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
     <div id="neList" hidden></div>
   </div>
   <div class="netool"><span class="sp"></span><span id="neEdited"></span></div>
+</div>
+
+<!-- Paste a bank / UPI message -->
+<div class="scrim" id="smsSheet" hidden>
+  <form class="sheet" id="smsForm" role="dialog" aria-labelledby="smsTitle" autocomplete="off">
+    <h2 id="smsTitle">Add from SMS</h2>
+    <ol class="smssteps">
+      <li>In your SMS app, long-press the bank or UPI message and tap <b>Copy</b>.</li>
+      <li>Long-press the box below and tap <b>Paste</b>.</li>
+      <li>Tap <b>Fill in</b>, check the entry and save it.</li>
+    </ol>
+    <textarea id="smsText" rows="5" placeholder="Paste the message here, e.g. “Sent Rs.250.00 From HDFC Bank A/C *1234 To SWIGGY On 28/11/26”"></textarea>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="smsCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="smsGo" disabled>Fill in</button>
+    </div>
+  </form>
 </div>
 
 <!-- Type a word to confirm a delete -->
@@ -3123,6 +3144,16 @@ function parseMoneySms(raw) {
 }
 
 /* A message shared to Dayco opens a filled-in entry to check and save. */
+$("#smsBtn").onclick = () => { $("#smsText").value = ""; $("#smsGo").disabled = true; $("#smsSheet").hidden = false; setTimeout(() => $("#smsText").focus(), 80); };
+$("#smsText").addEventListener("input", () => { $("#smsGo").disabled = !$("#smsText").value.trim(); });
+$("#smsCancel").onclick = () => { $("#smsSheet").hidden = true; };
+$("#smsSheet").addEventListener("click", e => { if (e.target.id === "smsSheet") $("#smsSheet").hidden = true; });
+$("#smsForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const t = $("#smsText").value.trim(); if (!t) return;
+  $("#smsSheet").hidden = true; $("#smsText").blur();
+  window.daybellSharedText(t);
+});
 window.daybellSharedText = text => {
   if (!featureOn("money")) { toast("Turn on Money in Settings → Features to add shared payments"); return; }
   const r = parseMoneySms(text);
