@@ -3481,8 +3481,10 @@ const COLS = [
   ["ref", /ref|payment id|utr|transaction id|cheque/i], ["amount", /^amount/i],
   ["drcr", /^(dr\/cr|cr\/dr|type|debit\/credit|txn type)$/i], ["status", /^status$/i],
   ["desc", /description|narration|particulars|remarks|details/i],
-  ["debit", /^(debit|withdrawal|withdrawals|dr)( amount)?( \(.*\))?$/i], ["credit", /^(credit|deposit|deposits|cr)( amount)?( \(.*\))?$/i]
+  ["debit", /^(debit|withdrawal|withdrawals|dr)( amount| amt\.?)?$/i], ["credit", /^(credit|deposit|deposits|cr)( amount| amt\.?)?$/i]
 ];
+// "₹ Debit", "Debit (₹)", "Debit (INR)" and "Debit Rs." all mean "Debit"
+const headKey = s => { const h = s.replace(/\((₹|rs\.?|inr)\)|₹|\brs\.?(?=\s|$)|\binr\b/gi, " ").replace(/\s+/g, " ").trim(); return (COLS.find(([, re]) => re.test(h)) || [])[0]; };
 const parseDay = s => {
   let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
   if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return `${y}-${pad(+m[2])}-${pad(+m[1])}`; }
@@ -3505,11 +3507,13 @@ async function readStatementPdf(bytes, password) {
       let line = lines.find(l => Math.abs(l.y - y) < 2.5);
       if (!line) lines.push(line = { y, items: [] });
       line.items.push({ s: i.str.trim(), c });
+      line.size = Math.max(line.size || 0, Math.abs(i.transform[3]) || i.height || 8);
     });
     lines.sort((a, b) => b.y - a.y);
+    let loose = [];
     for (const line of lines) {
       // every heading is a column (unused ones like "Pay/Collect" too), so cells never land in the wrong one
-      const labels = line.items.map((i, k) => ({ ...i, key: (COLS.find(([, re]) => re.test(i.s)) || [])[0] || "_" + k }));
+      const labels = line.items.map((i, k) => ({ ...i, key: headKey(i.s) || "_" + k }));
       const known = labels.filter(l => !l.key.startsWith("_"));
       if (known.length >= 3 && known.some(l => l.key === "date") && known.some(l => ["amount", "debit", "credit"].includes(l.key))) {
         cols = labels.sort((a, b) => a.c - b.c); continue;                       // a heading row
@@ -3522,8 +3526,19 @@ async function readStatementPdf(bytes, password) {
         cell[best.key] = cell[best.key] ? cell[best.key] + " " + i.s : i.s;
       });
       const date = cell.date && parseDay(cell.date.split(" ")[0]);
-      if (date) rows.push({ ...cell, date, page: pn });        // converted date wins over the raw text
-      else if (rows.length && cell.desc && !cell.amount && !cell.debit && !cell.credit) rows[rows.length - 1].desc += " " + cell.desc; // wrapped narration
+      if (date) {
+        const row = { ...cell, date, page: pn };               // converted date wins over the raw text
+        // Details text printed just above the date line (less than a line's height) starts this row, not the last one
+        const above = [];
+        while (loose.length && loose[loose.length - 1].y - line.y < 1.3 * (line.size || 8) && loose[loose.length - 1].y > line.y) above.unshift(loose.pop());
+        above.forEach(l => { if (l.row) l.row.desc = l.row.desc.slice(0, -(l.text.length + 1)); });
+        if (above.length) row.desc = above.map(l => l.text).join(" ") + (row.desc ? " " + row.desc : "");
+        rows.push(row); loose = [];
+      } else if (cell.desc && !cell.amount && !cell.debit && !cell.credit) { // wrapped narration
+        const last = rows[rows.length - 1] && rows[rows.length - 1].page === pn ? rows[rows.length - 1] : null;
+        if (last) last.desc = (last.desc || "") + " " + cell.desc;
+        loose.push({ y: line.y, text: cell.desc, row: last });
+      }
     }
   }
   if (!cols) throw new Error("no-table");
@@ -3541,12 +3556,25 @@ function partyName(raw) {
   if (tail.length >= 2) return `${app || "UPI"} · …${tail.charAt(0) + tail.slice(1).toLowerCase()}`;
   return app || (vpa.replace(/^x+/i, "").split("@")[0] ? "UPI payment" : "UPI payment");
 }
+/* Pick the payee/payer, UPI reference and UPI ID out of a bank's narration. */
+function narration(raw) {
+  const d = String(raw || "").replace(/\s+/g, " ").trim();
+  const u = d.match(/UPI\s*\/\s*(?:DR|CR|P2[AM]|REV)?\s*\/?\s*(\d{9,14})\s*\/\s*([^\/]+?)\s*\/\s*([A-Z0-9 ]{3,6})?\s*\/?\s*([\w.\-]+(?:@[\w.]+)?)?/i);
+  if (u) return { name: titleCase(u[2].trim()).slice(0, 60), ref: u[1], vpa: u[4] || "", upi: true };
+  if (/\batm\b/i.test(d) && /\b(wdl|withdrawal|cash)\b/i.test(d)) return { name: "ATM cash withdrawal", ref: "", vpa: "", upi: false };
+  const clean = d.replace(/^(WDL TFR|DEP TFR|TO TRANSFER|BY TRANSFER|TRANSFER (TO|FROM)|WDL|DEP)\s*-?\s*/i, "")
+    .replace(/\s+\d{10,}\s+AT\s+\d+.*$/i, "").replace(/\s+AT\s+\d{4,}\s+[A-Z ]+$/i, "").replace(/\b\d{11,}\b/g, "").replace(/\s+/g, " ").trim();
+  return { name: clean ? titleCase(clean).slice(0, 60) : "", ref: (d.match(/\b(?:neft|imps|rtgs)[\/*\- ]+([A-Z0-9]{8,22})/i) || [])[1] || "", vpa: "", upi: false };
+}
 /* Work out each row's amount, direction, counterparty and category. */
 function statementEntries(rows) {
   // which side is "me": the sender/receiver that appears most often
   const count = {};
   rows.forEach(r => [r.sender, r.receiver].forEach(v => { if (v) { const k = v.replace(/\([^()]*\)/, "").trim().toLowerCase(); count[k] = (count[k] || 0) + 1; } }));
   const out = [];
+  // statements without times: keep the statement's own order within a day (oldest-first or newest-first)
+  const newestFirst = rows.length > 1 && rows[0].date > rows[rows.length - 1].date;
+  rows.forEach((r, k) => { r._k = newestFirst ? rows.length - k : k; });
   for (const r of rows) {
     const status = (r.status || "").toUpperCase();
     let amount = num(r.amount), type = null;
@@ -3555,14 +3583,17 @@ function statementEntries(rows) {
     if (!type && r.desc) type = /\b(cr|credit)\b/i.test(r.desc) ? "income" : "expense";
     if (!(amount > 0) || !type) continue;
     const other = type === "expense" ? (r.receiver || "") : (r.sender || "");
-    let note = other ? partyName(other) : (r.desc || "").replace(/\s+/g, " ").slice(0, 60);
+    const nar = other ? null : narration(r.desc);
+    let note = other ? partyName(other) : nar.name;
     if (!note) note = type === "income" ? "Money received" : "Payment";
-    const hay = `${other} ${r.desc || ""} ${note}`;
+    // for a bank narration, only the payee and UPI ID say what it was for (not the branch name after it)
+    const hay = nar ? `${nar.name} ${nar.vpa} ${nar.upi ? "upi" : r.desc || ""}` : `${other} ${r.desc || ""} ${note}`;
+    if (nar && !/\d{6}/.test(r.ref || "")) r.ref = nar.ref;
     let category = "Other";
     for (const [re, c] of type === "income" ? SMS_INCOME_CATS : SMS_CATS.concat([[/mart\b|allmart/i, "Groceries"], [/google play|play store/i, "Entertainment"]])) if (re.test(hay)) { category = c; break; }
-    const at = (() => { const [y, mo, d] = r.date.split("-").map(Number), t = (r.time || "").match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/); return new Date(y, mo - 1, d, t ? +t[1] : 12, t ? +t[2] : 0, t && t[3] ? +t[3] : 0).getTime(); })();
+    const at = (() => { const [y, mo, d] = r.date.split("-").map(Number), t = (r.time || "").match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/); return new Date(y, mo - 1, d, t ? +t[1] : 12, t ? +t[2] : 0, t && t[3] ? +t[3] : 0).getTime() + (t ? 0 : r._k); })();
     out.push({ date: r.date, at, type, amount: Math.round(amount * 100) / 100, note: note.slice(0, 80), category,
-      method: /neft|imps|rtgs/i.test(hay) ? "Bank transfer" : /atm|cash/i.test(hay) ? "Cash" : /card|pos/i.test(hay) ? "Card" : "UPI",
+      method: nar ? (nar.upi ? "UPI" : /\batm\b|cash/i.test(r.desc) ? "Cash" : /\b(card|pos)\b/i.test(r.desc) ? "Card" : "Bank transfer") : /neft|imps|rtgs/i.test(hay) ? "Bank transfer" : /atm|cash/i.test(hay) ? "Cash" : /card|pos/i.test(hay) ? "Card" : "UPI",
       ref: String(r.ref || "").replace(/\D/g, "").slice(0, 20) || null, failed: status && !/success|completed|^$/.test(status.toLowerCase()) });
   }
   return out;
