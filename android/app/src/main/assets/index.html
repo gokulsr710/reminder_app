@@ -386,6 +386,11 @@ body.noscroll{overflow:hidden}
 .catpick span{display:block;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600}
 .catpick input:checked + span{background:var(--money);border-color:var(--money);color:var(--on-money)}
 .catpick input:focus-visible + span{outline:2px solid var(--money);outline-offset:2px}
+.txshare{display:grid;gap:4px;background:color-mix(in srgb,var(--task) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--task) 35%,transparent);border-radius:12px;padding:10px 12px;font-size:13px}
+.txshare b{font-size:13.5px}
+.txshare span{color:var(--muted);font-style:italic;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.txshare.warn{background:color-mix(in srgb,var(--cal) 14%,var(--surface));border-color:color-mix(in srgb,var(--cal) 45%,transparent)}
+.smshint{font-size:12.5px;color:var(--muted);margin:8px 2px 0}
 .btn.money{background:var(--money);color:var(--on-money);border-radius:999px}
 .amt{font-family:var(--display);font-size:24px;font-weight:700}
 
@@ -602,6 +607,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
     </div>
     <div class="cats" id="moneyCats"></div>
     <div class="sechead"><h2>Transactions</h2><span id="moneyCount"></span></div>
+    <p class="smshint">Tip: in your SMS app, long-press a bank or UPI message → Share → Dayco to add it here.</p>
     <div class="list" id="moneyList"></div>
   </section>
 
@@ -847,6 +853,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
 <div class="scrim" id="txSheet" hidden>
   <form class="sheet" id="txForm" autocomplete="off" role="dialog" aria-labelledby="txSheetTitle">
     <h2 id="txSheetTitle">New entry</h2>
+    <div class="txshare" id="txShare" hidden><b id="txShareHead"></b><span id="txShareMsg"></span></div>
     <div class="seg typeseg" role="radiogroup" aria-label="Type" style="grid-template-columns:1fr 1fr">
       <label><input type="radio" name="txType" value="expense" id="txExpense" checked><span>Expense</span></label>
       <label><input type="radio" name="txType" value="income" id="txIncome"><span>Income</span></label>
@@ -2414,6 +2421,7 @@ function openTx(t) {
   $("#txMethod").value = t ? (t.method || "UPI") : (S.settings.lastMethod || "UPI");
   fillCats(type, t ? t.category : null);
   $("#txDelete").hidden = !t;
+  $("#txShare").hidden = true;
   $("#txSheet").hidden = false;
   setTimeout(() => { if (!t) $("#txAmount").focus(); }, 60);
 }
@@ -3041,6 +3049,109 @@ $("#testAlarm").onclick = () => {
   NATIVE.testAlarm(); toast("Test alarm in 10 seconds. Close the app or lock your phone to try it.");
 };
 
+/* ---------- reading a shared bank / UPI message ---------- */
+const SMS_CATS = [
+  [/swiggy|zomato|domino|pizza|kfc|mcdonald|burger|cafe|restaurant|food|eatsure|starbucks|chai|\btea\b|juice|dhaba|sweets|bakery|hotel|canteen|mess/i, "Food"],
+  [/bigbasket|blinkit|zepto|dmart|grocer|instamart|jiomart|kirana|supermarket|more retail|reliance fresh|milk|dairy/i, "Groceries"],
+  [/uber|ola|rapido|irctc|redbus|metro|petrol|fuel|diesel|hpcl|bpcl|indian oil|iocl|fastag|parking|railway|airline|indigo|air india|cab|auto/i, "Transport"],
+  [/jio|airtel|vodafone|\bvi\b|bsnl|electricity|bescom|tneb|msedcl|recharge|broadband|dth|tata play|gas|water bill|bill ?pay|postpaid|lic|insurance/i, "Bills"],
+  [/\brent\b|landlord|nobroker|housing/i, "Rent"],
+  [/amazon|flipkart|myntra|ajio|meesho|nykaa|croma|reliance digital|decathlon|shopping|mall|store/i, "Shopping"],
+  [/apollo|medplus|pharm|netmeds|1mg|pharmeasy|hospital|clinic|doctor|diagnostic|lab/i, "Health"],
+  [/school|college|udemy|coursera|byju|unacademy|fees|tuition|books/i, "Education"],
+  [/netflix|hotstar|prime video|spotify|bookmyshow|pvr|inox|youtube|gaming|steam/i, "Entertainment"]
+];
+const SMS_INCOME_CATS = [[/salary|sal cr|payroll/i, "Salary"], [/refund|reversal|cashback/i, "Refund"], [/interest/i, "Interest"]];
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const titleCase = s => s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
+
+function parseMoneySms(raw) {
+  const text = String(raw || "").replace(/\s+/g, " ").trim();
+  if (!text) return null;
+  // Amount: the first "Rs / INR / ₹" figure that isn't a balance or limit.
+  const amtRe = /(?:rs\.?|inr|₹)\s*:?\s*([0-9][0-9,]*(?:\.\d{1,2})?)/gi;
+  let amount = null, m;
+  while ((m = amtRe.exec(text))) {
+    const before = text.slice(Math.max(0, m.index - 22), m.index);
+    if (/(avl|avail|available|bal|balance|limit|o\/s|outstanding)[^0-9]*$/i.test(before)) continue;
+    amount = +m[1].replace(/,/g, ""); break;
+  }
+  if (!(amount > 0)) { // e.g. SBI: "debited by 1,250.00"
+    const f = text.match(/\b(?:debited|credited|paid|sent|spent|withdrawn|received)\s+(?:by|with|for|of)?\s*([0-9][0-9,]*(?:\.\d{1,2})?)\b/i);
+    if (f) amount = +f[1].replace(/,/g, "");
+  }
+  if (!(amount > 0)) return { error: "no-amount", text };
+  // Money out or in: whichever word comes first.
+  const out = text.search(/\b(debited|debit|spent|paid|sent|withdrawn|withdrawal|purchase|payment of|transferred to|dr\b|deducted)/i);
+  const inn = text.search(/\b(credited|credit(?! card)|received|deposited|refund(ed)?|reversed|cr\b|added to)/i);
+  let type = "expense";
+  if (inn >= 0 && (out < 0 || inn < out)) type = "income";
+  // Who: payee for money out, payer for money in.
+  const STOP = "(?=\\s+(?:on|ref|refno|ref no|upi|via|from|avl|a\\/c|ac|acct|txn|transaction|using|dated|bal|is|has|for)\\b|[.,;:(]|$)";
+  const name = "(?:vpa\\s+|upi id\\s+|a\\/c\\s+)?([a-z0-9][a-z0-9 .&'@_\\-]{1,40}?)";
+  const pats = type === "expense"
+    ? [new RegExp("(?:paid to|sent to|transferred to|trf to|transfer to|payment to|towards|to)\\s+" + name + STOP, "i"), new RegExp("\\bat\\s+" + name + STOP, "i")]
+    : [new RegExp("(?:received from|from|by)\\s+" + name + STOP, "i")];
+  pats.unshift(/upi\/(?:p2[ma]|cr|dr)?\/?\d*\/?([a-z][a-z0-9 .&]{1,30})/i);
+  let who = "";
+  const vpa = text.match(/\b([a-z][a-z0-9._\-]{1,40})@([a-z][a-z0-9]{1,15})\b/i); // a UPI ID names the person or shop best
+  if (vpa) who = titleCase(vpa[1].replace(/[._\-\d]+/g, " ").trim()).slice(0, 40);
+  for (const re of who ? [] : pats) {
+    const r = text.match(re); if (!r) continue;
+    let w = r[1].trim();
+    if (/^(your|a\/c|ac|acct|account|xx|\*|beneficiary)/i.test(w) || /^[x*\d\s]+$/i.test(w)) continue;
+    if (w.includes("@")) w = w.split("@")[0].replace(/[._\-\d]+/g, " ").trim();
+    w = w.replace(/\s+/g, " ").replace(/^(neft|imps|rtgs|upi|ach|nach|ecs)\s+/i, "").trim();
+    if (w.length >= 2) { who = titleCase(w).slice(0, 40); break; }
+  }
+  // Date written in the message, else today.
+  let date = today();
+  const d = text.match(/\b(\d{1,2})[-\/ ]?([a-z]{3})[a-z]*[-\/ ,]*(\d{2,4})\b/i) || text.match(/\b(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})\b/);
+  if (d) {
+    const mon = isNaN(d[2]) ? MONTHS[d[2].toLowerCase()] : +d[2];
+    let yr = +d[3]; if (yr < 100) yr += 2000;
+    const dt = mon ? new Date(yr, mon - 1, +d[1]) : null;
+    if (dt && dt.getMonth() === mon - 1 && dt <= new Date(Date.now() + 864e5) && yr > 2000) date = ymd(dt);
+  }
+  const method = /\bupi\b|vpa|@ok|@ybl|@paytm|@ibl|@axl|gpay|google pay|phonepe|paytm|bhim/i.test(text) ? "UPI"
+    : /credit card|debit card|\bcard\b/i.test(text) ? "Card" : /atm|cash/i.test(text) ? "Cash"
+    : /neft|imps|rtgs|net ?banking|transfer/i.test(text) ? "Bank transfer" : "UPI";
+  let category = type === "income" ? "Other" : "Other";
+  const hay = who + " " + text;
+  for (const [re, c] of type === "income" ? SMS_INCOME_CATS : SMS_CATS) if (re.test(hay)) { category = c; break; }
+  return { amount, type, who, date, method, category, text };
+}
+
+/* A message shared to Dayco opens a filled-in entry to check and save. */
+window.daybellSharedText = text => {
+  if (!featureOn("money")) { toast("Turn on Money in Settings → Features to add shared payments"); return; }
+  const r = parseMoneySms(text);
+  $("#toast").hidden = true;
+  if (curNote) closeNote();
+  document.querySelectorAll(".scrim").forEach(el => { if (el.id !== "txSheet") el.hidden = true; });
+  showTab("money");
+  if (!r || r.error) {
+    openTx(null);
+    $("#txShareHead").textContent = "Couldn't find an amount in that message";
+    $("#txShareMsg").textContent = `“${String(text).trim().slice(0, 160)}”`;
+    $("#txShare").className = "txshare warn"; $("#txShare").hidden = false;
+    return;
+  }
+  view.month = r.date.slice(0, 7); render();
+  openTx(null);
+  $(r.type === "income" ? "#txIncome" : "#txExpense").checked = true;
+  fillCats(r.type, r.category);
+  $("#txAmount").value = r.amount;
+  $("#txNote").value = r.who || "";
+  $("#txDate").value = r.date;
+  $("#txMethod").value = r.method;
+  const dup = S.money.find(x => +x.amount === r.amount && x.type === r.type && x.date === r.date && (!r.who || (x.note || "").toLowerCase() === r.who.toLowerCase()));
+  $("#txShareHead").textContent = dup ? `This looks already saved (${dup.note || dup.category}, ${money(dup.amount)}). Save again only if it's a second payment.`
+    : `Filled in from the shared message. Check it and tap Save.`;
+  $("#txShareMsg").textContent = `“${r.text.slice(0, 160)}${r.text.length > 160 ? "…" : ""}”`;
+  $("#txShare").className = "txshare" + (dup ? " warn" : ""); $("#txShare").hidden = false;
+};
+
 /* ---------- backup & restore ---------- */
 const BACKUP_KEYS = ["tasks", "meals", "myFoods", "money", "water", "body", "notes", "noteLabels", "settings"];
 function paintBackupInfo() {
@@ -3101,6 +3212,7 @@ applyFeatures();
 $("#foodMeal").value = guessMeal();
 syncSettingsUI();
 showTab(view.tab);
+setTimeout(() => { try { const t = NATIVE && NATIVE.takeShared && NATIVE.takeShared(); if (t) window.daybellSharedText(t); } catch (e) {} }, 300);
 setInterval(() => { if (view.tab === "tasks") renderTasks(); }, 30000);
 let lastDay = today();
 document.addEventListener("visibilitychange", () => {
