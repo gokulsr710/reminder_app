@@ -100,6 +100,9 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .btn{border:0;border-radius:14px;padding:12px 18px;font-weight:700;background:var(--sunk);color:var(--ink)}
 .btn.primary{background:var(--task);color:var(--on-accent);border-radius:999px}
 .sheet .actions .btn{border-radius:999px}
+#typeSheet,#scopeSheet,#nMenuSheet{z-index:24}
+.btn.danger.solid{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn.danger.solid:disabled{opacity:.35}
 .kmode{text-transform:none;letter-spacing:0;font-weight:700;color:var(--cal)}
 .kmode button{border:0;background:transparent;color:var(--cal);font:inherit;text-decoration:underline;padding:0}
 .autocal{background:var(--bg);border-radius:12px;padding:8px 12px;display:grid;gap:2px}
@@ -150,6 +153,10 @@ body.noscroll{overflow:hidden}
 .nselbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;display:flex;align-items:center;gap:8px;background:var(--task);color:var(--on-accent);border-radius:16px;padding:6px 8px;margin-top:4px}
 .nselbar button{border:0;background:transparent;color:inherit;font:700 13.5px var(--body);padding:8px 10px;border-radius:10px;display:grid;place-items:center}
 .nselbar b{font-size:16px}
+#mSelDelete{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.18)}
+.tx.picked{background:color-mix(in srgb,var(--task) 14%,transparent);box-shadow:inset 3px 0 0 var(--task)}
+.tx .mcheck{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--task);color:var(--on-accent)}
+.tx{-webkit-touch-callout:none;user-select:none}
 .nselbar .sp{flex:1}
 .nselacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:8px}
 .nselacts button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 4px;font:700 12.5px var(--body);color:var(--ink);display:grid;justify-items:center;gap:3px}
@@ -572,6 +579,12 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
 
   <!-- MONEY -->
   <section id="tab-money" hidden>
+    <div class="nselbar" id="mSelBar" hidden>
+      <button id="mSelClose" aria-label="Cancel selection"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <b id="mSelCount"></b><span class="sp"></span>
+      <button id="mSelAll">Select all</button>
+      <button id="mSelDelete" aria-label="Delete selected"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>Delete</button>
+    </div>
     <div class="daynav">
       <button class="iconbtn" data-mshift="-1" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
       <h1 id="moneyTitle"></h1>
@@ -752,6 +765,19 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
     <div id="neList" hidden></div>
   </div>
   <div class="netool"><span class="sp"></span><span id="neEdited"></span></div>
+</div>
+
+<!-- Type a word to confirm a delete -->
+<div class="scrim" id="typeSheet" hidden>
+  <form class="sheet" id="typeForm" role="dialog" aria-labelledby="typeTitle" autocomplete="off">
+    <h2 id="typeTitle"></h2>
+    <p class="note" style="margin:0" id="typeSub"></p>
+    <div class="field"><label for="typeIn" id="typeLbl"></label><input type="text" id="typeIn" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="typeCancel">Cancel</button>
+      <button type="submit" class="btn danger solid" id="typeOk" disabled>Delete</button>
+    </div>
+  </form>
 </div>
 
 <!-- Ask which days a change applies to -->
@@ -1126,6 +1152,7 @@ document.addEventListener("change", e => {
 });
 function showTab(tab) {
   if (typeof noteSel !== "undefined" && noteSel && tab !== "notes") { noteSel = null; paintNoteSel(); }
+  if (typeof moneySel !== "undefined" && moneySel && tab !== "money") { moneySel = null; paintMoneySel(); }
   if (tab !== "set" && !featureOn(tab)) tab = (FEATURES.find(f => featureOn(f.id)) || { id: "set" }).id;
   view.tab = tab;
   document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
@@ -2274,6 +2301,8 @@ function noteAlarmTasks() {
 
 /* Phone Back button: close what's open on top before leaving the app. */
 window.daybellBack = () => {
+  if (!$("#typeSheet").hidden) { endTyped(false); return true; }
+  if (moneySel && view.tab === "money" && [...document.querySelectorAll(".scrim")].every(el => el.hidden)) { endMoneySel(); return true; }
   if (!$("#scopeSheet").hidden) { endScope(null); return true; }
   if (noteSel && $("#nMenuSheet").hidden) { endNoteSel(); return true; }
   if (curNote) { if (notePanel) { notePanel = null; paintPanel(); } else closeNote(); return true; }
@@ -2363,7 +2392,7 @@ function renderMoney() {
   $("#moneyList").innerHTML = days.map(d => {
     const L = dayLabel(d.date), net = d.items.reduce((s, t) => s + (t.type === "income" ? 1 : -1) * (+t.amount || 0), 0);
     return `<div class="day"><h3><span>${esc(L.rel)}, ${esc(L.date)}</span><span class="num">${net < 0 ? "−" : "+"}${money(Math.abs(net))}</span></h3>` +
-      d.items.map(t => `<button class="tx ${t.type === "income" ? "in" : ""}" data-tx="${t.id}"><span class="ic">${esc((t.category || "?").slice(0, 1))}</span><span class="m"><b>${esc(t.note || t.category)}</b><span>${esc(t.note ? t.category + " · " : "")}${esc(t.method || "")}</span></span><span class="a num">${t.type === "income" ? "+" : "−"}${money(t.amount)}</span></button>`).join("") + `</div>`;
+      d.items.map(t => `<button class="tx ${t.type === "income" ? "in" : ""} ${moneySel && moneySel.has(t.id) ? "picked" : ""}" data-tx="${t.id}">${moneySel && moneySel.has(t.id) ? '<span class="mcheck"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>' : `<span class="ic">${esc((t.category || "?").slice(0, 1))}</span>`}<span class="m"><b>${esc(t.note || t.category)}</b><span>${esc(t.note ? t.category + " · " : "")}${esc(t.method || "")}</span></span><span class="a num">${t.type === "income" ? "+" : "−"}${money(t.amount)}</span></button>`).join("") + `</div>`;
   }).join("");
 }
 
@@ -2410,11 +2439,79 @@ $("#txForm").addEventListener("submit", e => {
 });
 $("#txCancel").onclick = closeTx;
 $("#txSheet").addEventListener("click", e => { if (e.target.id === "txSheet") closeTx(); });
-$("#txDelete").onclick = () => {
-  const t = S.money.find(x => x.id === txEditing); if (!t) return;
-  const copy = plain(t); remove("money", t.id); closeTx();
-  toast("Entry deleted", () => put("money", copy));
+/* Deleting money entries: type the word "money" first, so nothing goes by accident. */
+let typeResolve = null, typeWord = "money";
+function confirmTyped(title, sub, word, okLabel) {
+  typeWord = word;
+  $("#typeTitle").textContent = title; $("#typeSub").textContent = sub;
+  $("#typeLbl").textContent = `Type “${word}” to confirm`;
+  $("#typeIn").value = ""; $("#typeIn").placeholder = word;
+  $("#typeOk").textContent = okLabel || "Delete"; $("#typeOk").disabled = true;
+  $("#typeSheet").hidden = false; $("#toast").hidden = true;
+  setTimeout(() => $("#typeIn").focus(), 80);
+  return new Promise(res => { typeResolve = res; });
+}
+function endTyped(v) { $("#typeSheet").hidden = true; $("#typeIn").blur(); const r = typeResolve; typeResolve = null; if (r) r(v); }
+$("#typeIn").addEventListener("input", () => { $("#typeOk").disabled = $("#typeIn").value.trim().toLowerCase() !== typeWord; });
+$("#typeForm").addEventListener("submit", e => { e.preventDefault(); if (!$("#typeOk").disabled) endTyped(true); });
+$("#typeCancel").onclick = () => endTyped(false);
+$("#typeSheet").addEventListener("click", e => { if (e.target.id === "typeSheet") endTyped(false); });
+
+async function deleteMoney(ids) {
+  const list = S.money.filter(x => ids.includes(x.id)); if (!list.length) return false;
+  const total = list.reduce((a, t) => a + (t.type === "income" ? 1 : -1) * (+t.amount || 0), 0);
+  const what = list.length === 1 ? `“${list[0].note || list[0].category}” (${list[0].type === "income" ? "+" : "−"}${money(list[0].amount)})` : `${list.length} entries (net ${total < 0 ? "−" : "+"}${money(Math.abs(total))})`;
+  const ok = await confirmTyped(list.length === 1 ? "Delete this entry?" : `Delete ${list.length} entries?`, `${what} will be removed from your money records.`, "money");
+  if (!ok) return false;
+  const copies = list.map(plain);
+  S.money = S.money.filter(x => !ids.includes(x.id)); saveLocal(); render();
+  toast(list.length === 1 ? "Entry deleted" : `${list.length} entries deleted`, () => { S.money.push(...copies); saveLocal(); render(); });
+  return true;
+}
+$("#txDelete").onclick = async () => {
+  const id = txEditing; if (!id) return;
+  if (await deleteMoney([id])) closeTx();
 };
+
+let moneySel = null, mPressT = null, mPressXY = null, mSuppress = false;
+function paintMoneySel() {
+  const on = !!moneySel;
+  $("#mSelBar").hidden = !on;
+  if (view.tab === "money") $("#fab").hidden = on;
+  if (on) $("#mSelCount").textContent = `${moneySel.size} selected`;
+}
+function startMoneySel(id) { moneySel = new Set([id]); paintMoneySel(); renderMoney(); }
+function endMoneySel() { if (!moneySel) return; moneySel = null; paintMoneySel(); if (view.tab === "money") renderMoney(); }
+function toggleMoneySel(id) {
+  moneySel.has(id) ? moneySel.delete(id) : moneySel.add(id);
+  if (!moneySel.size) return endMoneySel();
+  paintMoneySel(); renderMoney();
+}
+$("#mSelClose").onclick = endMoneySel;
+$("#mSelAll").onclick = () => {
+  const ids = [...document.querySelectorAll("#moneyList .tx")].map(x => x.dataset.tx);
+  moneySel = new Set(ids.every(id => moneySel.has(id)) ? [] : ids);
+  if (!moneySel.size) return endMoneySel();
+  paintMoneySel(); renderMoney();
+};
+$("#mSelDelete").onclick = async () => { if (moneySel && await deleteMoney([...moneySel])) endMoneySel(); };
+$("#tab-money").addEventListener("pointerdown", e => {
+  mSuppress = false;
+  const row = e.target.closest(".tx"); if (!row) return;
+  mPressXY = [e.clientX, e.clientY]; clearTimeout(mPressT);
+  mPressT = setTimeout(() => {
+    mPressT = null; mSuppress = true;
+    try { if (navigator.vibrate) navigator.vibrate(18); } catch (err) {}
+    if (moneySel) toggleMoneySel(row.dataset.tx); else startMoneySel(row.dataset.tx);
+  }, 480);
+});
+["pointerup", "pointercancel", "pointermove"].forEach(t => $("#tab-money").addEventListener(t, e => {
+  if (!mPressT) return;
+  if (e.type === "pointermove" && mPressXY && Math.hypot(e.clientX - mPressXY[0], e.clientY - mPressXY[1]) < 10) return;
+  clearTimeout(mPressT); mPressT = null;
+}));
+$("#tab-money").addEventListener("contextmenu", e => { if (e.target.closest(".tx")) e.preventDefault(); });
+$("#tab-money").addEventListener("click", e => { if (mSuppress) { e.stopPropagation(); e.preventDefault(); mSuppress = false; } }, true);
 
 /* ---------- money effects: coins and notes flying in or out, with sound ---------- */
 function audioCtx() {
@@ -2890,8 +2987,8 @@ document.addEventListener("click", e => {
   if (b.id === "bodySetupBtn" || b.id === "bodyGoalBtn" || b.id === "bodyRemindBtn") return openGoal();
   if (b.id === "bmiAdd") return openGoal(true);
   if (b.dataset.wentry) return openWeighActions(b.dataset.wentry);
-  if (b.dataset.mshift) { view.month = shiftMonth(view.month, +b.dataset.mshift); return render(); }
-  if (b.dataset.tx) return openTx(S.money.find(x => x.id === b.dataset.tx));
+  if (b.dataset.mshift) { if (moneySel) { moneySel = null; paintMoneySel(); } view.month = shiftMonth(view.month, +b.dataset.mshift); return render(); }
+  if (b.dataset.tx) { if (moneySel) return toggleMoneySel(b.dataset.tx); return openTx(S.money.find(x => x.id === b.dataset.tx)); }
   if (b.dataset.edit) return openTask(S.tasks.find(x => x.id === b.dataset.edit));
   if (b.dataset.delmeal) { const m = S.meals.find(x => x.id === b.dataset.delmeal); if (m) { const c = plain(m); remove("meal", m.id); toast(`Removed ${m.name}`, () => put("meal", c)); } return; }
   if (b.id === "sampleTasks") {
