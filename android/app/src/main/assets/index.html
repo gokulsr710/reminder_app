@@ -400,6 +400,8 @@ body.noscroll{overflow:hidden}
 .anacard b{font:800 18px var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .anacard em{font-style:normal;font-size:12px;color:var(--muted)}
 .anasec{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.anatx[data-anatx]{cursor:pointer}
+#txSheet{z-index:23}
 .anasec h3{margin:0 0 8px;font:700 15px var(--display)}
 .anatx,.anameter{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .anatx:first-of-type,.anameter:first-of-type{border-top:0}
@@ -1273,6 +1275,7 @@ function render() {
   if (view.tab === "water") renderWater();
   if (view.tab === "body") renderBody();
   if (view.tab === "notes") renderNotes();
+  if (typeof renderAnalysis === "function" && !$("#anaScreen").hidden) renderAnalysis(); // keep Analysis in step after an edit or delete
 }
 
 const featureOn = id => (S.settings.features || {})[id] !== false;
@@ -3311,12 +3314,12 @@ function renderAnalysis() {
       <svg viewBox="-10 -10 220 220" class="donut" role="img" aria-label="${esc(kind === "expense" ? "Spending" : "Income")} by category for ${esc(monthName(ym))}">${donut(groups, total, kind, ana.sel)}</svg>
       <div class="anacentre">${centre}</div>
     </div>
-    <p class="anahint">${auto ? `All of this is in “${esc(cats[0].name)}”, so it's shown by person. ` : ""}Tap a slice or a row to see its transactions.</p>
+    <p class="anahint">${auto ? `All of this is in “${esc(cats[0].name)}”, so it's shown by person. ` : ""}Tap a slice or a row to see its transactions; tap a transaction to edit or delete it.</p>
     <div class="analegend">${rows.map(g => `<button class="anarow ${g.name === ana.sel ? "on" : ""}" data-anacat="${esc(g.name)}">
       <i style="background:${g.color}"></i><span class="nm">${esc(g.name)}<em>${g.items.length} entr${g.items.length === 1 ? "y" : "ies"}</em></span>
       <span class="bar"><s style="width:${Math.max(2, g.amount / maxG * 100)}%;background:${g.color}"></s></span>
       <b class="num">${money(g.amount)}</b><em class="pc num">${pctOf(g.amount, total)}</em></button>`).join("")}</div>
-    ${sel ? `<div class="anasec"><h3>${esc(sel.name)} in ${esc(monthName(ym))}</h3>${sel.items.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0)).map(t => `<div class="anatx"><span>${esc(dayLabel(t.date).date)}</span><b>${esc(t.note || t.category)}</b><em class="num">${money(t.amount)}</em></div>`).join("")}</div>` : ""}
+    ${sel ? `<div class="anasec"><h3>${esc(sel.name)} in ${esc(monthName(ym))}</h3>${sel.items.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0)).map(t => `<div class="anatx" data-anatx="${esc(t.id)}" role="button" tabindex="0"><span>${esc(dayLabel(t.date).date)}</span><b>${esc(t.note || t.category)}</b><em class="num">${money(t.amount)}</em></div>`).join("")}</div>` : ""}
     <div class="anacards">
       ${vs}
       <div class="anacard"><span>${mode === "who" ? (kind === "expense" ? "Paid most to" : "Most from") : "Biggest category"}</span><b>${esc(big.name)}</b><em class="num">${money(big.amount)} · ${pctOf(big.amount, total)}</em></div>
@@ -3340,7 +3343,8 @@ function openAnalysis() {
 function closeAnalysis() { $("#anaScreen").hidden = true; document.body.classList.remove("noscroll"); }
 $("#anaBtn").onclick = openAnalysis;
 $("#anaScreen").addEventListener("click", e => {
-  const t = e.target.closest("[data-anacat],[data-anakind],[data-anashift],[data-anaby],#anaBack"); if (!t) return;
+  const t = e.target.closest("[data-anacat],[data-anakind],[data-anashift],[data-anaby],[data-anatx],#anaBack"); if (!t) return;
+  if (t.dataset.anatx) { const tx = S.money.find(x => x.id === t.dataset.anatx); if (tx) openTx(tx); return; }
   if (t.dataset.anaby) { ana.by = t.dataset.anaby; ana.sel = null; return renderAnalysis(); }
   if (t.id === "anaBack") return closeAnalysis();
   if (t.dataset.anashift) { ana.ym = shiftMonth(ana.ym, +t.dataset.anashift); ana.sel = null; return renderAnalysis(); }
