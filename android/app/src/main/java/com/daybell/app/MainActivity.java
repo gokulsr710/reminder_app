@@ -37,8 +37,11 @@ public class MainActivity extends Activity {
     private String pendingShare; // text shared to Dayco before the page was ready
 
     private static String sharedText(Intent i) {
-        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return null;
-        CharSequence t = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        if (i == null) return null;
+        CharSequence t;
+        if (Intent.ACTION_SEND.equals(i.getAction())) t = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        else if (Intent.ACTION_PROCESS_TEXT.equals(i.getAction())) t = i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
+        else return null;
         if (t == null) return null;
         String s = t.toString();
         return s.length() > 2000 ? s.substring(0, 2000) : s;
