@@ -20,6 +20,11 @@ final class Scheduler {
     static final String ACTION_FIRE = "com.daybell.app.FIRE";
 
     static boolean occursOn(JSONObject t, LocalDate day) {
+        String ds = day.toString();
+        JSONObject skip = t.optJSONObject("skip");
+        if (skip != null && skip.optBoolean(ds, false)) return false;      // removed for that day only
+        String until = t.optString("until", "");
+        if (!until.isEmpty() && !"null".equals(until) && ds.compareTo(until) > 0) return false; // series ended
         LocalDate start;
         try { start = LocalDate.parse(t.optString("date")); } catch (Exception e) { return false; }
         if (day.equals(start)) return true;

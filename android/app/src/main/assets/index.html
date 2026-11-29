@@ -746,6 +746,16 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
   <div class="netool"><span class="sp"></span><span id="neEdited"></span></div>
 </div>
 
+<!-- Ask which days a change applies to -->
+<div class="scrim" id="scopeSheet" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="scopeTitle">
+    <h2 id="scopeTitle"></h2>
+    <p class="note" style="margin:0" id="scopeSub"></p>
+    <div class="nmenu" id="scopeList"></div>
+    <button type="button" class="btn ghost" id="scopeCancel" style="border-radius:999px">Cancel</button>
+  </div>
+</div>
+
 <!-- Long-press menu for notes and labels -->
 <div class="scrim" id="nMenuSheet" hidden>
   <div class="sheet" role="dialog" aria-labelledby="nMenuTitle">
@@ -884,6 +894,8 @@ const view = { tab: "tasks", taskDay: today(), calDay: today(), month: today().s
 
 /* Repeating tasks: one record holds the schedule, completion is tracked per date. */
 function occursOn(t, day) {
+  if (t.skip && t.skip[day]) return false;      // removed for that day only
+  if (t.until && day > t.until) return false;   // ended ("this and following")
   if (t.date === day) return true;
   if (!t.repeat || t.repeat === "none" || day < t.date) return false;
   const wd = parseYmd(day).getDay();
@@ -1121,11 +1133,12 @@ function showTab(tab) {
 
 /* ---------- task sheet ---------- */
 let editing = null;
+let editingDay = null;
 function openTask(t) {
-  editing = t ? t.id : null;
+  editing = t ? t.id : null; editingDay = view.taskDay;
   $("#taskSheetTitle").textContent = t ? "Edit task" : "New task";
   $("#tTitle").value = t ? t.title : "";
-  $("#tDate").value = t ? t.date : view.taskDay;
+  $("#tDate").value = t ? (isRepeating(t) ? view.taskDay : t.date) : view.taskDay;
   if (t) $("#tTime").value = t.time;
   else { const d = new Date(Date.now() + 60 * 60000); $("#tTime").value = `${pad(d.getHours())}:00`; }
   $("#tRepeat").value = t ? (t.repeat || "none") : "none";
@@ -1137,9 +1150,10 @@ function openTask(t) {
 }
 function closeTask() { $("#taskSheet").hidden = true; editing = null; }
 
-$("#taskForm").addEventListener("submit", e => {
+$("#taskForm").addEventListener("submit", async e => {
   e.preventDefault();
   const old = editing ? S.tasks.find(x => x.id === editing) : null;
+  if (old && isRepeating(old)) return editRepeating(old);
   const t = old ? plain(old) : { id: newId(), done: false, doneDates: {} };
   t.title = $("#tTitle").value.trim(); if (!t.title) return;
   t.date = $("#tDate").value; t.time = $("#tTime").value;
@@ -1152,11 +1166,59 @@ $("#taskForm").addEventListener("submit", e => {
 });
 $("#tCancel").onclick = closeTask;
 $("#taskSheet").addEventListener("click", e => { if (e.target.id === "taskSheet") closeTask(); });
-$("#tDelete").onclick = () => {
+$("#tDelete").onclick = async () => {
   const t = S.tasks.find(x => x.id === editing); if (!t) return;
-  const copy = plain(t); remove("task", t.id); closeTask();
-  toast("Task deleted", () => put("task", copy));
+  if (!isRepeating(t)) {
+    const copy = plain(t); remove("task", t.id); closeTask();
+    return toast("Task deleted", () => put("task", copy));
+  }
+  const D = editingDay;
+  const choice = await askScope("Delete repeating task", `“${t.title}” repeats ${repeatLabel[t.repeat].toLowerCase()}. Delete it from:`,
+    [["day", `Only ${dayName(D)}`], ["future", `${dayName(D)} and following days`], ["all", "All days", "dangertxt"]]);
+  if (!choice) return;
+  const snap = plain(S.tasks);
+  if (choice === "all" || (choice === "future" && D <= t.date)) remove("task", t.id);
+  else {
+    const c = plain(t);
+    if (choice === "day") c.skip = Object.assign({}, c.skip, { [D]: true });
+    else c.until = addDays(D, -1);
+    put("task", c);
+  }
+  closeTask();
+  toast(choice === "day" ? `Deleted for ${dayName(D)} only` : choice === "future" ? `Deleted from ${dayName(D)} onwards` : "Task deleted", () => { S.tasks = snap; saveLocal(); render(); });
 };
+/* Editing one day of a repeating task: only that day, that day and after, or every day. */
+async function editRepeating(old) {
+  const D = editingDay;
+  const f = { title: $("#tTitle").value.trim(), date: $("#tDate").value || D, time: $("#tTime").value,
+    lead: +(document.querySelector('input[name="lead"]:checked') || { value: S.settings.lead }).value, repeat: $("#tRepeat").value };
+  if (!f.title) return;
+  const choice = await askScope("Change repeating task", `“${old.title}” repeats ${repeatLabel[old.repeat].toLowerCase()}. Apply this change to:`,
+    [["day", `Only ${dayName(D)}`], ["future", `${dayName(D)} and following days`], ["all", "All days"]]);
+  if (!choice) return;
+  const snap = plain(S.tasks), fresh = x => Object.assign(x, { firedFor: null, snoozeUntil: null });
+  if (choice === "all" || (choice === "future" && D <= old.date)) {
+    const c = fresh(plain(old));
+    Object.assign(c, { title: f.title, time: f.time, lead: f.lead, repeat: f.repeat });
+    if (f.date !== D) c.date = f.date;       // moved the series to a new start day
+    if (c.repeat === "none") c.done = !!(c.doneDates || {})[D];
+    put("task", c);
+  } else if (choice === "day") {
+    const c = plain(old); c.skip = Object.assign({}, c.skip, { [D]: true }); put("task", c);
+    put("task", fresh({ id: newId(), title: f.title, date: f.date, time: f.time, lead: f.lead, repeat: "none",
+      done: !!(old.doneDates || {})[D], doneDates: {}, from: old.id }));
+  } else {
+    const c = plain(old), n = fresh({ id: newId(), title: f.title, date: f.date, time: f.time, lead: f.lead, repeat: f.repeat, doneDates: {}, skip: {}, done: false });
+    c.until = addDays(D, -1);
+    Object.keys(c.doneDates || {}).forEach(d => { if (d >= D) { n.doneDates[d] = true; delete c.doneDates[d]; } });
+    Object.keys(c.skip || {}).forEach(d => { if (d >= D) { n.skip[d] = true; delete c.skip[d]; } });
+    if (old.until) n.until = old.until;
+    if (n.repeat === "none") n.done = !!n.doneDates[f.date];
+    put("task", c); put("task", n);
+  }
+  closeTask();
+  toast(choice === "day" ? `Changed for ${dayName(D)} only` : choice === "future" ? `Changed from ${dayName(D)} onwards` : "Task updated", () => { S.tasks = snap; saveLocal(); render(); });
+}
 
 function toggleTask(id) {
   const t = S.tasks.find(x => x.id === id); if (!t) return;
@@ -1165,6 +1227,23 @@ function toggleTask(id) {
   else c.done = !c.done;
   put("task", c);
 }
+
+/* ---------- which days does a change apply to? ---------- */
+let scopeResolve = null;
+function askScope(title, sub, options) {
+  $("#scopeTitle").textContent = title;
+  $("#scopeSub").textContent = sub || "";
+  $("#scopeList").innerHTML = options.map(([k, l, cls]) => `<button data-scope="${k}" class="${cls || ""}">${esc(l)}</button>`).join("");
+  $("#scopeSheet").hidden = false; $("#toast").hidden = true;
+  return new Promise(res => { scopeResolve = res; });
+}
+function endScope(v) { $("#scopeSheet").hidden = true; const r = scopeResolve; scopeResolve = null; if (r) r(v); }
+$("#scopeSheet").addEventListener("click", e => {
+  if (e.target.id === "scopeSheet" || e.target.id === "scopeCancel") return endScope(null);
+  const b = e.target.closest("[data-scope]"); if (b) endScope(b.dataset.scope);
+});
+const dayName = d => parseYmd(d).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+const isRepeating = t => !!t.repeat && t.repeat !== "none";
 
 /* ---------- meals ---------- */
 $("#foodForm").addEventListener("submit", e => {
@@ -1199,18 +1278,58 @@ function guessMeal() { const h = new Date().getHours(); return h < 11 ? "Breakfa
 
 /* ---------- water ---------- */
 const WATER_MIN = 3, WATER_MAX = 8;
-const waterTimes = () => [...(S.settings.waterTimes || ["09:00", "12:00", "18:00"])].sort();
-const waterDone = day => (S.water[day] || []).filter(t => waterTimes().includes(t));
+/* Levels can change from a given day onwards (waterPlan) or for one day only (waterDayTimes). */
+function waterPlan() {
+  if (!S.settings.waterPlan) S.settings.waterPlan = [{ from: "2000-01-01", times: [...(S.settings.waterTimes || ["09:00", "12:00", "18:00"])] }];
+  return S.settings.waterPlan;
+}
+function waterTimes(day) {
+  day = day || view.waterDay || today();
+  const one = (S.settings.waterDayTimes || {})[day];
+  if (one) return [...one].sort();
+  const plan = waterPlan().filter(p => p.from <= day).sort((a, b) => a.from.localeCompare(b.from));
+  return [...(plan.length ? plan[plan.length - 1].times : waterPlan()[0].times)].sort();
+}
+const waterDone = day => (S.water[day] || []).filter(t => waterTimes(day).includes(t));
+/* Apply new level times to one day, or to that day and every day after it. */
+async function changeWaterLevels(day, newTimes, what, renames) {
+  const choice = await askScope("Which days?", `${what}. Apply this to:`, [["day", `Only ${dayName(day)}`], ["onward", `${dayName(day)} and every day after`]]);
+  if (!choice) return false;
+  const snap = JSON.stringify({ plan: waterPlan(), one: S.settings.waterDayTimes || {}, water: S.water });
+  const sorted = [...newTimes].sort();
+  if (choice === "day") S.settings.waterDayTimes = Object.assign({}, S.settings.waterDayTimes, { [day]: sorted });
+  else {
+    S.settings.waterPlan = waterPlan().filter(p => p.from < day).concat([{ from: day, times: sorted }]);
+    const one = Object.assign({}, S.settings.waterDayTimes); delete one[day]; S.settings.waterDayTimes = one;
+  }
+  if (renames) Object.keys(S.water).forEach(d => {                   // keep ticks on a moved time
+    if (choice === "day" ? d !== day : d < day) return;
+    S.water[d] = (S.water[d] || []).map(x => renames[x] || x);
+  });
+  saveSettings(true);
+  toast(choice === "day" ? `Changed for ${dayName(day)} only` : `Changed from ${dayName(day)} onwards`, () => {
+    const o = JSON.parse(snap); S.settings.waterPlan = o.plan; S.settings.waterDayTimes = o.one; S.water = o.water; saveSettings(true);
+  });
+  return true;
+}
 const waterId = time => "water-" + time.replace(":", "");
 /* Water reminders go to the phone's alarm system as daily tasks. */
 function waterAlarmTasks() {
   if (S.settings.waterRemind === false) return [];
-  const since = S.settings.waterSince || today();
-  return waterTimes().map((time, i) => {
-    const doneDates = {};
-    Object.keys(S.water).forEach(d => { if ((S.water[d] || []).includes(time)) doneDates[d] = true; });
-    return { id: waterId(time), title: `Drink 1 litre of water (level ${i + 1})`, date: since, time, lead: 0, repeat: "daily", doneDates };
+  const t0 = addDays(today(), -1), one = S.settings.waterDayTimes || {};
+  const plan = [...waterPlan()].sort((a, b) => a.from.localeCompare(b.from)), out = [];
+  const doneFor = time => { const dd = {}; Object.keys(S.water).forEach(d => { if ((S.water[d] || []).includes(time)) dd[d] = true; }); return dd; };
+  const skip = {}; Object.keys(one).forEach(d => { if (d >= t0) skip[d] = true; });
+  plan.forEach((p, i) => {
+    const until = plan[i + 1] ? addDays(plan[i + 1].from, -1) : null;
+    if (until && until < t0) return;                                   // plan already over
+    [...p.times].sort().forEach((time, k) => out.push({ id: `${waterId(time)}-p${p.from}`, title: `Drink 1 litre of water (level ${k + 1})`,
+      date: p.from, time, lead: 0, repeat: "daily", until, skip, doneDates: doneFor(time) }));
   });
+  Object.keys(one).filter(d => d >= t0).forEach(d => [...one[d]].sort().forEach((time, k) => out.push({
+    id: `${waterId(time)}-d${d}`, title: `Drink 1 litre of water (level ${k + 1})`, date: d, time, lead: 0, repeat: "none",
+    done: (S.water[d] || []).includes(time) })));
+  return out;
 }
 function setWater(day, time, done) {
   const cur = new Set(S.water[day] || []);
@@ -1275,7 +1394,7 @@ function drawBottle(n, filled) {
 }
 
 function renderWater() {
-  const day = view.waterDay, L = dayLabel(day), times = waterTimes(), n = times.length;
+  const day = view.waterDay, L = dayLabel(day), times = waterTimes(day), n = times.length;
   const doneSet = new Set(waterDone(day)), done = doneSet.size;
   $("#waterDayTitle").innerHTML = `<small>${esc(L.rel)}</small>${esc(L.date)}`;
   drawBottle(n, done);
@@ -1293,7 +1412,7 @@ function renderWater() {
       ${n > WATER_MIN ? `<button class="x" data-unlevel="${t}" aria-label="Remove the ${fmtTime(t)} level"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>` : ""}
     </div>`;
   }).join("") + (n < WATER_MAX ? `<button class="btn small ghost addlvl" id="addLevel">+ Add level</button>` : "");
-  weekStrip($("#waterWeek"), day, d => waterDone(d).length / n, "var(--water)", "water");
+  weekStrip($("#waterWeek"), day, d => waterDone(d).length / waterTimes(d).length, "var(--water)", "water");
   $("#waterRemind").checked = S.settings.waterRemind !== false;
   $("#waterSound").checked = S.settings.waterSound !== false;
 }
@@ -1353,36 +1472,33 @@ function openLevelSheet(time) {
   lvlEditing = time || null;
   const times = waterTimes();
   $("#lvlTitle").textContent = time ? "Change level time" : "Add a water level";
-  $("#lvlNote").textContent = time ? `Level ${times.indexOf(time) + 1} · 1 L. The reminder moves to the new time every day.` : "Each level is 1 L. You'll get a reminder at this time every day.";
+  $("#lvlNote").textContent = time ? `Level ${times.indexOf(time) + 1} · 1 L. Next you'll choose whether this is for ${dayName(view.waterDay)} only or every day after.` : `Each level is 1 L with a reminder. Next you'll choose whether it's for ${dayName(view.waterDay)} only or every day after.`;
   $("#lvlSave").textContent = time ? "Save" : "Add level";
   $("#lvlDelete").hidden = !time || times.length <= WATER_MIN;
   if (time) $("#lvlTime").value = time;
   else { const last = times.slice(-1)[0] || "18:00"; $("#lvlTime").value = `${pad(Math.min(23, +last.slice(0, 2) + 2))}:00`; }
   $("#lvlSheet").hidden = false;
 }
-$("#lvlDelete").onclick = () => {
-  const t = lvlEditing, before = [...waterTimes()]; $("#lvlSheet").hidden = true;
+$("#lvlDelete").onclick = async () => {
+  const t = lvlEditing, before = waterTimes(view.waterDay); $("#lvlSheet").hidden = true;
   if (!t || before.length <= WATER_MIN) return;
-  S.settings.waterTimes = before.filter(x => x !== t); saveSettings(true);
-  toast(`Removed the ${fmtTime(t)} level`, () => { S.settings.waterTimes = before; saveSettings(true); });
+  await changeWaterLevels(view.waterDay, before.filter(x => x !== t), `Remove the ${fmtTime(t)} level`);
 };
-$("#lvlForm").addEventListener("submit", e => {
+$("#lvlForm").addEventListener("submit", async e => {
   e.preventDefault();
   const t = $("#lvlTime").value; if (!t) return;
-  const times = waterTimes();
+  const day = view.waterDay, times = waterTimes(day);
   if (lvlEditing) {
-    const old = lvlEditing; lvlEditing = null;
-    if (t === old) { $("#lvlSheet").hidden = true; return; }
+    const old = lvlEditing;
+    if (t === old) { lvlEditing = null; $("#lvlSheet").hidden = true; return; }
     if (times.includes(t)) { toast(`There's already a level at ${fmtTime(t)}`); return; }
-    S.settings.waterTimes = times.map(x => x === old ? t : x).sort();
-    Object.keys(S.water).forEach(d => { S.water[d] = (S.water[d] || []).map(x => x === old ? t : x); }); // keep what's already ticked
-    $("#lvlSheet").hidden = true; saveSettings(true);
+    $("#lvlSheet").hidden = true; lvlEditing = null;
+    await changeWaterLevels(day, times.map(x => x === old ? t : x), `Move ${fmtTime(old)} to ${fmtTime(t)}`, { [old]: t });
     return;
   }
   if (times.includes(t)) { toast(`There's already a level at ${fmtTime(t)}`); return; }
-  S.settings.waterTimes = [...times, t].sort();
   $("#lvlSheet").hidden = true;
-  saveSettings(true);
+  await changeWaterLevels(day, [...times, t], `Add a 1 L level at ${fmtTime(t)}`);
 });
 $("#waterSound").onchange = e => {
   S.settings.waterSound = e.target.checked; saveSettings(true);
@@ -2150,6 +2266,7 @@ function noteAlarmTasks() {
 
 /* Phone Back button: close what's open on top before leaving the app. */
 window.daybellBack = () => {
+  if (!$("#scopeSheet").hidden) { endScope(null); return true; }
   if (noteSel && $("#nMenuSheet").hidden) { endNoteSel(); return true; }
   if (curNote) { if (notePanel) { notePanel = null; paintPanel(); } else closeNote(); return true; }
   const open = [...document.querySelectorAll(".scrim")].filter(el => !el.hidden);
@@ -2743,10 +2860,9 @@ document.addEventListener("click", e => {
   if (b.dataset.day) { view[dayKey(b.dataset.for)] = b.dataset.day; return render(); }
   if (b.dataset.water) { const t = b.dataset.water; const was = waterDone(view.waterDay).includes(t); setWater(view.waterDay, t, !was); return; }
   if (b.dataset.unlevel) {
-    const t = b.dataset.unlevel, before = [...waterTimes()];
+    const t = b.dataset.unlevel, before = waterTimes(view.waterDay);
     if (before.length <= WATER_MIN) return;
-    S.settings.waterTimes = before.filter(x => x !== t); saveSettings(true);
-    toast(`Removed the ${fmtTime(t)} level`, () => { S.settings.waterTimes = before; saveSettings(true); });
+    changeWaterLevels(view.waterDay, before.filter(x => x !== t), `Remove the ${fmtTime(t)} level`);
     return;
   }
   if (b.id === "addLevel") return openLevelSheet(null);
