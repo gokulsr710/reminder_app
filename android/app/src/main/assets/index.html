@@ -409,6 +409,13 @@ body.noscroll{overflow:hidden}
 .txshare b{font-size:13.5px}
 .txshare span{color:var(--muted);font-style:italic;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .txshare.warn{background:color-mix(in srgb,var(--cal) 14%,var(--surface));border-color:color-mix(in srgb,var(--cal) 45%,transparent)}
+.mfilter{display:flex;gap:8px;margin:2px 0 4px;overflow-x:auto;scrollbar-width:none}
+.mfilter::-webkit-scrollbar{display:none}
+.mfilter button{flex:none;display:grid;gap:1px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:8px 14px;color:var(--muted);font:600 13px var(--body)}
+.mfilter button b{font-size:14px;color:var(--ink)}
+.mfilter button.on{background:var(--task);border-color:var(--task);color:var(--on-accent)}
+.mfilter button.on b{color:var(--on-accent)}
+.mfilter button[data-mf="income"]:not(.on) b{color:var(--pos)}
 .smshint{font-size:12.5px;color:var(--muted);margin:8px 2px 0}
 .btn.money{background:var(--money);color:var(--on-money);border-radius:999px}
 .amt{font-family:var(--display);font-size:24px;font-weight:700}
@@ -626,6 +633,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
     </div>
     <div class="cats" id="moneyCats"></div>
     <div class="sechead"><h2>Transactions</h2><span id="moneyCount"></span></div>
+    <div class="mfilter" id="moneyFilter" role="tablist" aria-label="Show"></div>
     <p class="smshint">Tip: copy a bank or UPI message in your SMS app, then tap <b>Add from SMS</b> and paste it.</p>
     <div class="list" id="moneyList"></div>
   </section>
@@ -2455,13 +2463,28 @@ function renderMoney() {
   $("#moneyCats").hidden = !T.cats.length;
   $("#moneyCats").innerHTML = `<div class="sechead" style="margin:0"><h2>Where it went</h2><span>${T.cats.length} categor${T.cats.length === 1 ? "y" : "ies"}</span></div>` +
     T.cats.map(([c, a]) => `<div class="cat"><div class="t"><span>${esc(c)}</span><span class="num">${money(a)} · ${Math.round(a / T.expense * 100)}%</span></div><div class="b"><i style="width:${Math.max(3, a / top * 100)}%"></i></div></div>`).join("");
-  $("#moneyCount").textContent = list.length ? `${list.length} entr${list.length === 1 ? "y" : "ies"}` : "";
+  // All / Expenses / Income filter for the list (the summary above always covers everything)
+  const mf = S.settings.moneyFilter || "all";
+  const ofType = k => k === "all" ? list : list.filter(t => t.type === k);
+  const tot = a => a.reduce((s, t) => s + (+t.amount || 0), 0);
+  $("#moneyFilter").hidden = !list.length;
+  $("#moneyFilter").innerHTML = [["all", "All"], ["expense", "Expenses"], ["income", "Income"]].map(([k, l]) => {
+    const a = ofType(k);
+    const val = k === "all" ? `${a.length} entr${a.length === 1 ? "y" : "ies"}` : `${k === "income" ? "+" : "−"}${money(tot(a))}`;
+    return `<button role="tab" aria-selected="${mf === k}" class="${mf === k ? "on" : ""}" data-mf="${k}">${l}${k === "all" ? "" : ` · ${a.length}`}<b class="num">${val}</b></button>`;
+  }).join("");
+  const shown = ofType(mf);
+  $("#moneyCount").textContent = list.length ? (mf === "all" ? `${list.length} entr${list.length === 1 ? "y" : "ies"}` : `${shown.length} of ${list.length}`) : "";
   if (!list.length) {
     $("#moneyList").innerHTML = `<div class="empty"><strong>No entries in ${esc(monthName(ym))}</strong>Tap “Add entry” to record money you spend or receive.</div>`;
     return;
   }
+  if (!shown.length) {
+    $("#moneyList").innerHTML = `<div class="empty"><strong>No ${mf === "income" ? "income" : "expenses"} in ${esc(monthName(ym))}</strong>Tap “All” to see every entry.</div>`;
+    return;
+  }
   const days = [];
-  list.forEach(t => { const d = days[days.length - 1]; if (d && d.date === t.date) d.items.push(t); else days.push({ date: t.date, items: [t] }); });
+  shown.forEach(t => { const d = days[days.length - 1]; if (d && d.date === t.date) d.items.push(t); else days.push({ date: t.date, items: [t] }); });
   $("#moneyList").innerHTML = days.map(d => {
     const L = dayLabel(d.date), net = d.items.reduce((s, t) => s + (t.type === "income" ? 1 : -1) * (+t.amount || 0), 0);
     return `<div class="day"><h3><span>${esc(L.rel)}, ${esc(L.date)}</span><span class="num">${net < 0 ? "−" : "+"}${money(Math.abs(net))}</span></h3>` +
@@ -3062,6 +3085,7 @@ document.addEventListener("click", e => {
   if (b.id === "bodySetupBtn" || b.id === "bodyGoalBtn" || b.id === "bodyRemindBtn") return openGoal();
   if (b.id === "bmiAdd") return openGoal(true);
   if (b.dataset.wentry) return openWeighActions(b.dataset.wentry);
+  if (b.dataset.mf) { S.settings.moneyFilter = b.dataset.mf; if (moneySel) { moneySel = null; paintMoneySel(); } saveLocal(); return renderMoney(); }
   if (b.dataset.mshift) { if (moneySel) { moneySel = null; paintMoneySel(); } view.month = shiftMonth(view.month, +b.dataset.mshift); return render(); }
   if (b.dataset.tx) { if (moneySel) return toggleMoneySel(b.dataset.tx); return openTx(S.money.find(x => x.id === b.dataset.tx)); }
   if (b.dataset.edit) return openTask(S.tasks.find(x => x.id === b.dataset.edit));
