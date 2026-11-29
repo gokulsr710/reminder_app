@@ -387,6 +387,21 @@ body.noscroll{overflow:hidden}
 .catpick span{display:block;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600}
 .catpick input:checked + span{background:var(--money);border-color:var(--money);color:var(--on-money)}
 .catpick input:focus-visible + span{outline:2px solid var(--money);outline-offset:2px}
+.ststats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ststats div{background:var(--bg);border-radius:12px;padding:10px;display:grid;gap:2px;min-width:0}
+.ststats span{font-size:11.5px;color:var(--muted);font-weight:700}
+.ststats b{font-size:15px;overflow-wrap:anywhere}
+.ststats em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.stlist{max-height:38vh;overflow-y:auto;border:1px solid var(--line);border-radius:12px}
+.stlist:empty{display:none}
+.strow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--line);font-size:13.5px}
+.strow:first-child{border-top:0}
+.strow .d{width:46px;flex:none;color:var(--muted);font-size:12px}
+.strow .n{flex:1;min-width:0;display:grid;overflow-wrap:anywhere}
+.strow .n em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.strow b{flex:none}
+.strow b.in{color:var(--pos)}
+#stSheet,#pwSheet{z-index:24}
 .smssteps{margin:0;padding-left:20px;display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
 .smssteps b{color:var(--ink)}
 #smsText{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14.5px;resize:vertical;min-height:110px}
@@ -600,7 +615,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
       <h1 id="moneyTitle"></h1>
       <button class="iconbtn" data-mshift="1" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
-    <div class="mhead"><button class="btn small primary" id="smsBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Add from SMS</button><button class="btn small ghost" id="exportBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export PDF / Excel</button></div>
+    <div class="mhead"><button class="btn small primary" id="smsBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Add from SMS</button><button class="btn small ghost" id="stmtBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>Import statement</button><button class="btn small ghost" id="exportBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export PDF / Excel</button></div>
     <div class="summary">
       <div class="pig" id="moneyRing"></div>
       <div class="sumtext">
@@ -776,6 +791,33 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
     <div id="neList" hidden></div>
   </div>
   <div class="netool"><span class="sp"></span><span id="neEdited"></span></div>
+</div>
+
+<!-- Statement import summary -->
+<div class="scrim" id="stSheet" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="stTitle">
+    <h2 id="stTitle"></h2>
+    <p class="note" style="margin:0" id="stSub"></p>
+    <div class="ststats" id="stStats"></div>
+    <div class="stlist" id="stList"></div>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="stCancel">Cancel</button>
+      <button type="button" class="btn primary" id="stGo">Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- Password for a protected statement -->
+<div class="scrim" id="pwSheet" hidden>
+  <form class="sheet" id="pwForm" role="dialog" aria-labelledby="pwTitle" autocomplete="off">
+    <h2 id="pwTitle">Statement password</h2>
+    <p class="note" style="margin:0" id="pwSub"></p>
+    <div class="field"><label for="pwIn">Password</label><input type="password" id="pwIn" autocomplete="off"></div>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="pwCancel">Cancel</button>
+      <button type="submit" class="btn primary">Open</button>
+    </div>
+  </form>
 </div>
 
 <!-- Paste a bank / UPI message -->
@@ -2330,6 +2372,8 @@ function noteAlarmTasks() {
 
 /* Phone Back button: close what's open on top before leaving the app. */
 window.daybellBack = () => {
+  if (!$("#pwSheet").hidden) { $("#pwSheet").hidden = true; stmtBytes = null; return true; }
+  if (!$("#stSheet").hidden) { $("#stCancel").onclick(); return true; }
   if (!$("#typeSheet").hidden) { endTyped(false); return true; }
   if (moneySel && view.tab === "money" && [...document.querySelectorAll(".scrim")].every(el => el.hidden)) { endMoneySel(); return true; }
   if (!$("#scopeSheet").hidden) { endScope(null); return true; }
@@ -2425,7 +2469,7 @@ function renderMoney() {
   }).join("");
 }
 
-let txEditing = null;
+let txEditing = null, txShareRef = null;
 function fillCats(type, selected) {
   const list = [...CATS[type]];
   if (selected && !list.includes(selected)) list.splice(list.length - 1, 0, selected);
@@ -2442,7 +2486,7 @@ function openTx(t) {
   $("#txMethod").value = t ? (t.method || "UPI") : (S.settings.lastMethod || "UPI");
   fillCats(type, t ? t.category : null);
   $("#txDelete").hidden = !t;
-  $("#txShare").hidden = true;
+  $("#txShare").hidden = true; txShareRef = null;
   $("#txSheet").hidden = false;
   setTimeout(() => { if (!t) $("#txAmount").focus(); }, 60);
 }
@@ -2461,6 +2505,7 @@ $("#txForm").addEventListener("submit", e => {
   t.date = $("#txDate").value;
   t.method = $("#txMethod").value;
   S.settings.lastMethod = t.method;
+  if (!old && txShareRef) t.ref = txShareRef;
   view.month = t.date.slice(0, 7);
   const before = totals(txIn(view.month));
   put("money", t); closeTx();
@@ -3141,7 +3186,8 @@ function parseMoneySms(raw) {
   let category = type === "income" ? "Other" : "Other";
   const hay = who + " " + text;
   for (const [re, c] of type === "income" ? SMS_INCOME_CATS : SMS_CATS) if (re.test(hay)) { category = c; break; }
-  return { amount, type, who, date, method, category, text };
+  const refm = text.match(/\b(?:ref(?:erence)?\s*(?:no\.?|number|id)?|utr|txn\s*id|upi\s*ref(?:\s*no)?)\s*[:.\-]?\s*(\d{9,16})/i);
+  return { amount, type, who, date, method, category, text, ref: refm ? refm[1] : null };
 }
 
 /* A message shared to Dayco opens a filled-in entry to check and save. */
@@ -3177,12 +3223,207 @@ window.daybellSharedText = text => {
   $("#txNote").value = r.who || "";
   $("#txDate").value = r.date;
   $("#txMethod").value = r.method;
+  txShareRef = r.ref || null;
   const dup = S.money.find(x => +x.amount === r.amount && x.type === r.type && x.date === r.date && (!r.who || (x.note || "").toLowerCase() === r.who.toLowerCase()));
   $("#txShareHead").textContent = dup ? `This looks already saved (${dup.note || dup.category}, ${money(dup.amount)}). Save again only if it's a second payment.`
     : `Filled in from the message. Check it and tap Save.`;
   $("#txShareMsg").textContent = `“${r.text.slice(0, 160)}${r.text.length > 160 ? "…" : ""}”`;
   $("#txShare").className = "txshare" + (dup ? " warn" : ""); $("#txShare").hidden = false;
 };
+
+/* ---------- import a bank / UPI statement (PDF) ----------
+   pdf.js (Apache-2.0) is built into the app and loaded only when needed. */
+let pdfjsReady = null;
+function loadPdfJs() {
+  if (pdfjsReady) return pdfjsReady;
+  pdfjsReady = new Promise((res, rej) => {
+    try {
+      const code = NATIVE && NATIVE.readAsset ? NATIVE.readAsset("pdfjs/pdf.min.js") : null;
+      const wcode = NATIVE && NATIVE.readAsset ? NATIVE.readAsset("pdfjs/pdf.worker.min.js") : null;
+      if (!code || !wcode) throw new Error("PDF reader missing");
+      const sc = document.createElement("script");
+      sc.src = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+      sc.onload = () => {
+        const lib = window.pdfjsLib || window["pdfjs-dist/build/pdf"];
+        if (!lib) return rej(new Error("PDF reader didn't start"));
+        lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([wcode], { type: "text/javascript" }));
+        res(lib);
+      };
+      sc.onerror = () => rej(new Error("PDF reader didn't load"));
+      document.head.appendChild(sc);
+    } catch (e) { rej(e); }
+  });
+  pdfjsReady.catch(() => { pdfjsReady = null; });
+  return pdfjsReady;
+}
+
+const COLS = [
+  ["date", /^(txn |transaction |value )?date$/i], ["time", /^time$/i],
+  ["sender", /^(sender|from|payer|paid by)$/i], ["receiver", /^(receiver|to|payee|beneficiary|paid to)$/i],
+  ["ref", /ref|payment id|utr|transaction id|cheque/i], ["amount", /^amount/i],
+  ["drcr", /^(dr\/cr|cr\/dr|type|debit\/credit|txn type)$/i], ["status", /^status$/i],
+  ["desc", /description|narration|particulars|remarks|details/i],
+  ["debit", /^(debit|withdrawal|withdrawals|dr)( amount)?( \(.*\))?$/i], ["credit", /^(credit|deposit|deposits|cr)( amount)?( \(.*\))?$/i]
+];
+const parseDay = s => {
+  let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return `${y}-${pad(+m[2])}-${pad(+m[1])}`; }
+  m = s.match(/^(\d{1,2})[ \-]([a-z]{3})[a-z]*[ \-,]+(\d{2,4})$/i);
+  if (m && MONTHS[m[2].toLowerCase()]) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return `${y}-${pad(MONTHS[m[2].toLowerCase()])}-${pad(+m[1])}`; }
+  return null;
+};
+const num = s => { const v = parseFloat(String(s || "").replace(/[₹,\s]|rs\.?|inr/gi, "")); return isFinite(v) ? v : 0; };
+
+/* Turn the PDF's text into rows by matching each cell to the column heading above it. */
+async function readStatementPdf(bytes, password) {
+  const lib = await loadPdfJs();
+  const doc = await lib.getDocument({ data: bytes, password, isEvalSupported: false, disableFontFace: true }).promise;
+  let cols = null; const rows = [];
+  for (let pn = 1; pn <= doc.numPages; pn++) {
+    const tc = await (await doc.getPage(pn)).getTextContent();
+    const lines = [];
+    tc.items.filter(i => i.str && i.str.trim()).forEach(i => {
+      const y = i.transform[5], c = i.transform[4] + (i.width || 0) / 2;
+      let line = lines.find(l => Math.abs(l.y - y) < 2.5);
+      if (!line) lines.push(line = { y, items: [] });
+      line.items.push({ s: i.str.trim(), c });
+    });
+    lines.sort((a, b) => b.y - a.y);
+    for (const line of lines) {
+      // every heading is a column (unused ones like "Pay/Collect" too), so cells never land in the wrong one
+      const labels = line.items.map((i, k) => ({ ...i, key: (COLS.find(([, re]) => re.test(i.s)) || [])[0] || "_" + k }));
+      const known = labels.filter(l => !l.key.startsWith("_"));
+      if (known.length >= 3 && known.some(l => l.key === "date") && known.some(l => ["amount", "debit", "credit"].includes(l.key))) {
+        cols = labels.sort((a, b) => a.c - b.c); continue;                       // a heading row
+      }
+      if (!cols) continue;
+      const cell = {};
+      line.items.forEach(i => {
+        let best = cols[0], d = Infinity;
+        cols.forEach(h => { const dd = Math.abs(h.c - i.c); if (dd < d) { d = dd; best = h; } });
+        cell[best.key] = cell[best.key] ? cell[best.key] + " " + i.s : i.s;
+      });
+      const date = cell.date && parseDay(cell.date.split(" ")[0]);
+      if (date) rows.push({ ...cell, date, page: pn });        // converted date wins over the raw text
+      else if (rows.length && cell.desc && !cell.amount && !cell.debit && !cell.credit) rows[rows.length - 1].desc += " " + cell.desc; // wrapped narration
+    }
+  }
+  if (!cols) throw new Error("no-table");
+  return rows;
+}
+
+const APP_OF = [[/okbizaxis|okaxis|oksbi|okicici|okhdfcbank|gpay/i, "Google Pay"], [/@ybl|@ibl|@axl|phonepe/i, "PhonePe"],
+  [/paytm|@pty|@ptys|@ptyes|@ptaxis|@pthdfc/i, "Paytm"], [/@apl|amazon/i, "Amazon Pay"]];
+function partyName(raw) {
+  const s = String(raw || ""), m = s.match(/\(([^()]*)\)\s*$/), vpa = s.replace(/\([^()]*\)\s*$/, "").trim();
+  let name = m ? m[1].trim() : "";
+  const app = (APP_OF.find(([re]) => re.test(vpa)) || [])[1] || "";
+  if (name && !/^x{2,}/i.test(name)) return titleCase(name);                    // full name shown
+  const tail = name.replace(/^x+/i, "").trim();
+  if (tail.length >= 2) return `${app || "UPI"} · …${tail.charAt(0) + tail.slice(1).toLowerCase()}`;
+  return app || (vpa.replace(/^x+/i, "").split("@")[0] ? "UPI payment" : "UPI payment");
+}
+/* Work out each row's amount, direction, counterparty and category. */
+function statementEntries(rows) {
+  // which side is "me": the sender/receiver that appears most often
+  const count = {};
+  rows.forEach(r => [r.sender, r.receiver].forEach(v => { if (v) { const k = v.replace(/\([^()]*\)/, "").trim().toLowerCase(); count[k] = (count[k] || 0) + 1; } }));
+  const out = [];
+  for (const r of rows) {
+    const status = (r.status || "").toUpperCase();
+    let amount = num(r.amount), type = null;
+    if (/^cr/i.test(r.drcr || "")) type = "income"; else if (/^dr/i.test(r.drcr || "")) type = "expense";
+    if (!type && (r.debit || r.credit)) { const d = num(r.debit), c = num(r.credit); if (d > 0) { type = "expense"; amount = d; } else if (c > 0) { type = "income"; amount = c; } }
+    if (!type && r.desc) type = /\b(cr|credit)\b/i.test(r.desc) ? "income" : "expense";
+    if (!(amount > 0) || !type) continue;
+    const other = type === "expense" ? (r.receiver || "") : (r.sender || "");
+    let note = other ? partyName(other) : (r.desc || "").replace(/\s+/g, " ").slice(0, 60);
+    if (!note) note = type === "income" ? "Money received" : "Payment";
+    const hay = `${other} ${r.desc || ""} ${note}`;
+    let category = "Other";
+    for (const [re, c] of type === "income" ? SMS_INCOME_CATS : SMS_CATS.concat([[/mart\b|allmart/i, "Groceries"], [/google play|play store/i, "Entertainment"]])) if (re.test(hay)) { category = c; break; }
+    const at = (() => { const [y, mo, d] = r.date.split("-").map(Number), t = (r.time || "").match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/); return new Date(y, mo - 1, d, t ? +t[1] : 12, t ? +t[2] : 0, t && t[3] ? +t[3] : 0).getTime(); })();
+    out.push({ date: r.date, at, type, amount: Math.round(amount * 100) / 100, note: note.slice(0, 80), category,
+      method: /neft|imps|rtgs/i.test(hay) ? "Bank transfer" : /atm|cash/i.test(hay) ? "Cash" : /card|pos/i.test(hay) ? "Card" : "UPI",
+      ref: String(r.ref || "").replace(/\D/g, "").slice(0, 20) || null, failed: status && !/success|completed|^$/.test(status.toLowerCase()) });
+  }
+  return out;
+}
+/* Skip failed payments and anything already in Dayco: same reference number, or same day, direction and amount. */
+function planImport(entries) {
+  const refs = new Set(S.money.map(t => t.ref).filter(Boolean));
+  const pool = S.money.filter(t => !t.ref).map(t => `${t.date}|${t.type}|${+t.amount}`);
+  const add = [], dup = [], failed = [];
+  for (const e of entries) {
+    if (e.failed) { failed.push(e); continue; }
+    if (e.ref && refs.has(e.ref)) { dup.push(e); continue; }
+    const k = `${e.date}|${e.type}|${e.amount}`, i = pool.indexOf(k);
+    if (i >= 0) { pool.splice(i, 1); dup.push(e); continue; }
+    if (e.ref) refs.add(e.ref);
+    add.push(e);
+  }
+  return { add, dup, failed };
+}
+
+let stmtPlan = null, stmtBytes = null, stmtName = "";
+window.daybellStatementFile = async (name, b64) => {
+  stmtName = name || "statement";
+  if (!featureOn("money")) { toast("Turn on Money in Settings → Features to import statements"); return; }
+  try { const bin = atob(b64); stmtBytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) stmtBytes[i] = bin.charCodeAt(i); }
+  catch (e) { toast("Couldn't open that file"); return; }
+  showTab("money");
+  await runStatement(null);
+};
+async function runStatement(password) {
+  toast("Reading the statement…");
+  let rows;
+  try { rows = await readStatementPdf(stmtBytes.slice(), password); }
+  catch (e) {
+    if (e && e.name === "PasswordException") { openPdfPassword(!!password); return; }
+    toast(e && e.message === "no-table" ? "Couldn't find a transactions table in that PDF" : "Couldn't read that PDF");
+    return;
+  }
+  const entries = statementEntries(rows);
+  if (!entries.length) { toast("No transactions found in that statement"); return; }
+  stmtPlan = planImport(entries);
+  showStatementPreview(entries);
+}
+function openPdfPassword(wrong) {
+  $("#pwSub").textContent = wrong ? "That password didn't work. Try again." : "This statement is protected. Banks often use your date of birth or part of your account number; check the email or message it came with.";
+  $("#pwIn").value = ""; $("#pwSheet").hidden = false; $("#toast").hidden = true;
+  setTimeout(() => $("#pwIn").focus(), 80);
+}
+function showStatementPreview(entries) {
+  const { add, dup, failed } = stmtPlan;
+  const dates = entries.map(e => e.date).sort(), inn = add.filter(e => e.type === "income"), outt = add.filter(e => e.type === "expense");
+  const sum = a => a.reduce((s, e) => s + e.amount, 0);
+  $("#stTitle").textContent = add.length ? `Import ${add.length} transaction${add.length === 1 ? "" : "s"}?` : "Nothing new to import";
+  $("#stSub").textContent = `${stmtName} · ${dayName(dates[0])} – ${dayName(dates[dates.length - 1])} · ${entries.length} transaction${entries.length === 1 ? "" : "s"} found`;
+  $("#stStats").innerHTML = `<div><span>Money in</span><b class="num" style="color:var(--pos)">+${money(sum(inn))}</b><em>${inn.length} entr${inn.length === 1 ? "y" : "ies"}</em></div>
+    <div><span>Money out</span><b class="num">−${money(sum(outt))}</b><em>${outt.length} entr${outt.length === 1 ? "y" : "ies"}</em></div>
+    <div><span>Skipped</span><b class="num">${dup.length + failed.length}</b><em>${[dup.length ? `${dup.length} already in Dayco` : "", failed.length ? `${failed.length} failed` : ""].filter(Boolean).join(" · ") || "none"}</em></div>`;
+  $("#stList").innerHTML = add.slice().sort((a, b) => b.at - a.at).map(e => `<div class="strow"><span class="d num">${esc(parseYmd(e.date).toLocaleDateString(undefined, { day: "numeric", month: "short" }))}</span><span class="n">${esc(e.note)}<em>${esc(e.category)}</em></span><b class="num ${e.type === "income" ? "in" : ""}">${e.type === "income" ? "+" : "−"}${money(e.amount)}</b></div>`).join("");
+  $("#stGo").hidden = !add.length;
+  $("#stCancel").textContent = add.length ? "Cancel" : "Close";
+  $("#stSheet").hidden = false; $("#toast").hidden = true;
+}
+$("#stCancel").onclick = () => { $("#stSheet").hidden = true; stmtPlan = null; stmtBytes = null; };
+$("#stSheet").addEventListener("click", e => { if (e.target.id === "stSheet") $("#stCancel").onclick(); });
+$("#stGo").onclick = () => {
+  if (!stmtPlan) return;
+  const added = stmtPlan.add.map(e => ({ id: newId(), kind: "money", type: e.type, amount: e.amount, category: e.category, note: e.note,
+    date: e.date, method: e.method, at: e.at, ref: e.ref || undefined, imported: true }));
+  S.money.push(...added);
+  const latest = added.map(t => t.date).sort().pop();
+  if (latest) view.month = latest.slice(0, 7);
+  $("#stSheet").hidden = true; stmtPlan = null; stmtBytes = null;
+  saveLocal(); render();
+  const ids = new Set(added.map(t => t.id));
+  toast(`Imported ${added.length} transaction${added.length === 1 ? "" : "s"}`, () => { S.money = S.money.filter(t => !ids.has(t.id)); saveLocal(); render(); });
+};
+$("#pwForm").addEventListener("submit", e => { e.preventDefault(); const pw = $("#pwIn").value; if (!pw) return; $("#pwSheet").hidden = true; $("#pwIn").blur(); runStatement(pw); });
+$("#pwCancel").onclick = () => { $("#pwSheet").hidden = true; stmtBytes = null; };
+$("#stmtBtn").onclick = () => { if (NATIVE && NATIVE.openStatement) NATIVE.openStatement(); else toast("Statement import works in the Dayco phone app"); };
 
 /* ---------- backup & restore ---------- */
 const BACKUP_KEYS = ["tasks", "meals", "myFoods", "money", "water", "body", "notes", "noteLabels", "settings"];

@@ -31,7 +31,7 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private WebView web;
     private FrameLayout root;
-    private static final int REQ_SAVE = 42, REQ_BACKUP = 43, REQ_RESTORE = 44;
+    private static final int REQ_SAVE = 42, REQ_BACKUP = 43, REQ_RESTORE = 44, REQ_STATEMENT = 45;
     private byte[] pendingFile;
     private String pendingName;
     private String pendingShare; // text shared to Dayco before the page was ready
@@ -218,8 +218,42 @@ public class MainActivity extends Activity {
         } catch (Exception e) { backupResult(false, "Couldn't read that file"); }
     }
 
+    /** Statement import: pick a PDF and hand its bytes to the page, which reads it with the built-in pdf.js. */
+    private void startStatement() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/pdf");
+        try { startActivityForResult(i, REQ_STATEMENT); } catch (Exception e) { backupResult(false, "Couldn't open the file picker"); }
+    }
+
+    private void handleStatement(int result, Intent data) {
+        Uri uri = data != null ? data.getData() : null;
+        if (result != RESULT_OK || uri == null || web == null) return;
+        String name = "Statement";
+        try (android.database.Cursor c = getContentResolver().query(uri, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) name = c.getString(0);
+        } catch (Exception ignored) {}
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            byte[] b = new byte[16384]; int n; long total = 0;
+            while ((n = in.read(b)) > 0) { total += n; if (total > 15L * 1024 * 1024) throw new Exception("too big"); buf.write(b, 0, n); }
+            String b64 = android.util.Base64.encodeToString(buf.toByteArray(), android.util.Base64.NO_WRAP);
+            web.evaluateJavascript("window.daybellStatementFile && window.daybellStatementFile(" + JSONObject.quote(name) + "," + JSONObject.quote(b64) + ")", null);
+        } catch (Exception e) { backupResult(false, "Couldn't read that file (it may be too large)"); }
+    }
+
+    /** Only the bundled PDF reader files can be read this way. */
+    private String readPdfAsset(String path) {
+        if (!"pdfjs/pdf.min.js".equals(path) && !"pdfjs/pdf.worker.min.js".equals(path)) return null;
+        try (InputStream in = getAssets().open(path)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] b = new byte[65536]; int n;
+            while ((n = in.read(b)) > 0) out.write(b, 0, n);
+            return out.toString(StandardCharsets.UTF_8.name());
+        } catch (Exception e) { return null; }
+    }
+
     @Override protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
+        if (req == REQ_STATEMENT) { handleStatement(result, data); return; }
         if (req == REQ_BACKUP || req == REQ_RESTORE) { handleBackupResult(req, result, data); return; }
         if (req != REQ_SAVE) return;
         byte[] bytes = pendingFile;
@@ -305,6 +339,8 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
             runOnUiThread(MainActivity.this::applyBars);
         }
+        @JavascriptInterface public void openStatement() { runOnUiThread(MainActivity.this::startStatement); }
+        @JavascriptInterface public String readAsset(String path) { return readPdfAsset(path); }
         @JavascriptInterface public String takeShared() { String t = pendingShare; pendingShare = null; return t; }
         @JavascriptInterface public void saveBackup(String name, String json) { runOnUiThread(() -> startBackup(name, json)); }
         @JavascriptInterface public void openBackup() { runOnUiThread(MainActivity.this::startRestore); }
