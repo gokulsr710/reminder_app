@@ -34,6 +34,22 @@ public class MainActivity extends Activity {
     private static final int REQ_SAVE = 42, REQ_BACKUP = 43, REQ_RESTORE = 44;
     private byte[] pendingFile;
     private String pendingName;
+    private String pendingShare; // text shared to Dayco before the page was ready
+
+    private static String sharedText(Intent i) {
+        if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return null;
+        CharSequence t = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        if (t == null) return null;
+        String s = t.toString();
+        return s.length() > 2000 ? s.substring(0, 2000) : s;
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String t = sharedText(intent);
+        if (t != null && web != null) web.evaluateJavascript("window.daybellSharedText && window.daybellSharedText(" + JSONObject.quote(t) + ")", null);
+    }
 
     /** Colours the system bars and the page background for the chosen theme. */
     private void applyBars() {
@@ -66,6 +82,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         AlarmService.ensureChannels(this);
+        pendingShare = sharedText(getIntent());
 
         root = new FrameLayout(this);
         web = new WebView(this);
@@ -285,6 +302,7 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
             runOnUiThread(MainActivity.this::applyBars);
         }
+        @JavascriptInterface public String takeShared() { String t = pendingShare; pendingShare = null; return t; }
         @JavascriptInterface public void saveBackup(String name, String json) { runOnUiThread(() -> startBackup(name, json)); }
         @JavascriptInterface public void openBackup() { runOnUiThread(MainActivity.this::startRestore); }
         @JavascriptInterface public void exportReport(String fmt, String name, String json) {
