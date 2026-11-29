@@ -15,6 +15,7 @@ A personal Android app for planning your day and tracking what you eat.
 - **Notes:** notes and checklists, stacked in a list (or side by side), with search, pinning, 11 colours, labels, a trash that keeps notes for 30 days, make a copy, copy text, share to other apps, and word count. Tap a note for Open, Pin, Add to label, Make a copy or Delete; long-press notes to select several and pin, label, copy or delete them together; long-press a label to delete it. The phone's Back button closes the open note.
 - **Money effects:** saving income drops coins and notes into a piggy bank (which fills with gold to show how much money is left) with a cash register sound; saving an expense sends them flying out with a whoosh. The totals count to their new values. The sound can be switched off in Settings.
 - **Add payments from SMS:** copy a bank or UPI message (or a GPay / PhonePe / Paytm payment message) in your SMS app, then tap **Add from SMS** in the Money tab and paste it. Where your SMS app offers them, **Share → Dayco** and select text → **Add to Dayco** also work. Dayco fills in the amount, money in or out, who was paid, date, payment method and a category for you to check and save, and warns if it looks already saved. Dayco never reads your messages itself; it only sees the one you share.
+- **Import a statement:** in the Money tab, tap **Import statement** and pick a statement PDF (for example a UPI app's Transaction History, or a bank statement with Date and Debit/Credit or DR/CR columns). Dayco reads it on the phone with the built-in pdf.js, shows how many transactions it found, money in and out, and what it will skip (failed payments, and anything already in Dayco by UPI reference number or by the same day and amount), then imports them with categories. Password-protected PDFs ask for the password.
 - **Deleting money entries:** long-press a transaction to select several (or Select all) and delete them together. Every delete, single or multiple, asks you to type "money" first so nothing is removed by accident, and offers Undo.
 - **Export:** save a month or all-time money report as a **PDF** or an **Excel (.xlsx)** file. Both contain the transactions as a table, the totals, and a spending-by-category summary. You choose where on the phone to save it.
 
@@ -70,3 +71,7 @@ keyPassword=...
 ```
 
 Without that file, `assembleRelease` produces an unsigned APK, which Android won't install. Use `gradle assembleDebug` for a test build instead. An update only installs over the existing app when it is signed with the same key as `apk/Dayco.apk`. Keep that key safe: without it you'd have to uninstall the app, which deletes its data.
+
+## Third-party software
+
+Dayco includes [pdf.js](https://github.com/mozilla/pdf.js) 3.11.174 by Mozilla (Apache License 2.0, see `android/app/src/main/assets/pdfjs/LICENSE`) for reading statements, and the Bricolage Grotesque and Figtree fonts (SIL Open Font License).
