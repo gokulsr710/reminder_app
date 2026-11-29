@@ -373,6 +373,7 @@ body.noscroll{overflow:hidden}
 .anachart{position:relative;width:min(260px,74vw);margin:6px auto 0;aspect-ratio:1}
 .anachart svg{width:100%;height:100%;display:block}
 .anachart path{stroke:var(--bg);stroke-width:2;cursor:pointer;transition:opacity .15s}
+.anachart circle{cursor:pointer}
 .anacentre{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;gap:2px}
 .anacentre b{font:800 22px var(--display)}
 .anacentre span{font-size:12.5px;color:var(--muted);font-weight:600}
@@ -3227,10 +3228,13 @@ function donut(groups, total, kind, sel) {
     const s = a0 + gap / 2, e = a0 + sweep - gap / 2;
     a0 += sweep;
     if (e <= s) return;
+    if (sweep >= 359.9) { // one category is the whole month: a plain ring
+      paths += `<circle cx="${C}" cy="${C}" r="${(R + r) / 2}" fill="none" stroke="${anaColor(kind, g.name)}" stroke-width="${R - r}" data-anacat="${esc(g.name)}"><title>${esc(g.name)}: ${money(g.amount)} (100%)</title></circle>`;
+      return;
+    }
     const big = e - s > 180 ? 1 : 0, out = g.name === sel ? 6 : 0, dim = sel && g.name !== sel ? ' opacity=".35"' : "";
     const [x1, y1] = pt(R + out, s), [x2, y2] = pt(R + out, e), [x3, y3] = pt(r, e), [x4, y4] = pt(r, s);
-    const d = sweep >= 359.9 ? `M${C},${C - R}a${R},${R} 0 1 1 0.01 0Z M${C},${C - r}a${r},${r} 0 1 0 0.01 0Z`
-      : `M${x1.toFixed(2)},${y1.toFixed(2)}A${R + out},${R + out} 0 ${big} 1 ${x2.toFixed(2)},${y2.toFixed(2)}L${x3.toFixed(2)},${y3.toFixed(2)}A${r},${r} 0 ${big} 0 ${x4.toFixed(2)},${y4.toFixed(2)}Z`;
+    const d = `M${x1.toFixed(2)},${y1.toFixed(2)}A${R + out},${R + out} 0 ${big} 1 ${x2.toFixed(2)},${y2.toFixed(2)}L${x3.toFixed(2)},${y3.toFixed(2)}A${r},${r} 0 ${big} 0 ${x4.toFixed(2)},${y4.toFixed(2)}Z`;
     paths += `<path d="${d}" fill="${anaColor(kind, g.name)}" fill-rule="evenodd" data-anacat="${esc(g.name)}"${dim}><title>${esc(g.name)}: ${money(g.amount)} (${Math.round(g.amount / total * 100)}%)</title></path>`;
   });
   return paths;
