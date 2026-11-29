@@ -170,7 +170,7 @@ final class Exporter {
         p.fill.setColor(0xFFE4550D);
         p.c.drawRect(M, p.y, W - M, p.y + 1.2f, p.fill);
         p.y += 4;
-        p.row(new String[]{"Total", "", "", "", "", amount(nf, cur, r.optDouble("balance"), true)}, p.bold, 0, 0);
+        p.row(new String[]{"Balance", "", "", "money in − money out", "", amount(nf, cur, r.optDouble("balance"), true)}, p.bold, 0, 0);
 
         // Category summary
         JSONArray cats = r.optJSONArray("categories");
@@ -280,27 +280,35 @@ final class Exporter {
                 .append("<sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews>")
                 .append("<cols><col min=\"1\" max=\"1\" width=\"14\" customWidth=\"1\"/><col min=\"2\" max=\"2\" width=\"10\" customWidth=\"1\"/>")
                 .append("<col min=\"3\" max=\"3\" width=\"16\" customWidth=\"1\"/><col min=\"4\" max=\"4\" width=\"36\" customWidth=\"1\"/>")
-                .append("<col min=\"5\" max=\"5\" width=\"14\" customWidth=\"1\"/><col min=\"6\" max=\"6\" width=\"16\" customWidth=\"1\"/></cols><sheetData>");
+                .append("<col min=\"5\" max=\"5\" width=\"14\" customWidth=\"1\"/><col min=\"6\" max=\"7\" width=\"15\" customWidth=\"1\"/></cols><sheetData>");
+        // Money in and Money out as separate positive columns, so filtering and totals read naturally.
+        String[] head = {"Date", "Type", "Category", "Note", "Paid by", "Money in", "Money out"};
         s1.append("<row r=\"1\">");
-        for (int i = 0; i < HEAD.length; i++) s1.append(str(col(i) + "1", HEAD[i], 1));
+        for (int i = 0; i < head.length; i++) s1.append(str(col(i) + "1", head[i], 1));
         s1.append("</row>");
         for (int i = 0; i < n; i++) {
             JSONObject t = rows.getJSONObject(i);
             int rr = i + 2;
+            double a = t.optDouble("amount");
             s1.append("<row r=\"").append(rr).append("\">");
             try { s1.append(num("A" + rr, excelDate(t.optString("date")), 2)); }
             catch (Exception e) { s1.append(str("A" + rr, t.optString("date"), 0)); }
             s1.append(str("B" + rr, t.optString("type"), 0))
                     .append(str("C" + rr, t.optString("category"), 0))
                     .append(str("D" + rr, t.optString("note"), 0))
-                    .append(str("E" + rr, t.optString("method"), 0))
-                    .append(num("F" + rr, t.optDouble("amount"), 3))
-                    .append("</row>");
+                    .append(str("E" + rr, t.optString("method"), 0));
+            if (a > 0) s1.append(num("F" + rr, a, 3)); else s1.append(num("G" + rr, -a, 3));
+            s1.append("</row>");
         }
-        int tr = n + 2;
-        s1.append("<row r=\"").append(tr).append("\">").append(str("E" + tr, "Total", 4))
-                .append("<c r=\"F").append(tr).append("\" s=\"5\"><f>SUM(F2:F").append(n + 1).append(")</f><v>").append(r.optDouble("balance")).append("</v></c></row>");
-        s1.append("</sheetData><autoFilter ref=\"A1:F").append(n + 1).append("\"/></worksheet>");
+        // Totals use SUBTOTAL(109, ...), which leaves out rows hidden by a filter (Excel and Google Sheets).
+        int last = n + 1, tr = n + 3, br = n + 4;
+        s1.append("<row r=\"").append(tr).append("\">").append(str("E" + tr, "Total (rows shown)", 4))
+                .append("<c r=\"F").append(tr).append("\" s=\"5\"><f>SUBTOTAL(109,F2:F").append(last).append(")</f><v>").append(r.optDouble("income")).append("</v></c>")
+                .append("<c r=\"G").append(tr).append("\" s=\"5\"><f>SUBTOTAL(109,G2:G").append(last).append(")</f><v>").append(r.optDouble("expense")).append("</v></c></row>");
+        // The balance always covers every row, whatever the filter shows.
+        s1.append("<row r=\"").append(br).append("\">").append(str("E" + br, "Balance, all rows (in − out)", 4))
+                .append("<c r=\"F").append(br).append("\" s=\"5\"><f>SUM(F2:F").append(last).append(")-SUM(G2:G").append(last).append(")</f><v>").append(r.optDouble("balance")).append("</v></c></row>");
+        s1.append("</sheetData><autoFilter ref=\"A1:G").append(last).append("\"/></worksheet>");
 
         // Sheet 2: summary
         StringBuilder s2 = new StringBuilder();
@@ -309,9 +317,9 @@ final class Exporter {
                 .append("<cols><col min=\"1\" max=\"1\" width=\"24\" customWidth=\"1\"/><col min=\"2\" max=\"2\" width=\"18\" customWidth=\"1\"/><col min=\"3\" max=\"3\" width=\"10\" customWidth=\"1\"/></cols><sheetData>");
         s2.append("<row r=\"1\">").append(str("A1", r.optString("title"), 7)).append("</row>");
         s2.append("<row r=\"2\">").append(str("A2", r.optString("period"), 0)).append("</row>");
-        s2.append("<row r=\"4\">").append(str("A4", "Income", 4)).append(num("B4", r.optDouble("income"), 3)).append("</row>");
-        s2.append("<row r=\"5\">").append(str("A5", "Expenses", 4)).append(num("B5", r.optDouble("expense"), 3)).append("</row>");
-        s2.append("<row r=\"6\">").append(str("A6", "Balance", 4)).append(num("B6", r.optDouble("balance"), 5)).append("</row>");
+        s2.append("<row r=\"4\">").append(str("A4", "Money in", 4)).append(num("B4", r.optDouble("income"), 3)).append("</row>");
+        s2.append("<row r=\"5\">").append(str("A5", "Money out", 4)).append(num("B5", r.optDouble("expense"), 3)).append("</row>");
+        s2.append("<row r=\"6\">").append(str("A6", "Balance (in − out)", 4)).append(num("B6", r.optDouble("balance"), 5)).append("</row>");
         s2.append("<row r=\"8\">").append(str("A8", "Category", 1)).append(str("B8", "Spent", 1)).append(str("C8", "Share", 1)).append("</row>");
         JSONArray cats = r.optJSONArray("categories");
         int rr = 9;
@@ -341,7 +349,7 @@ final class Exporter {
         String workbook = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
                 + "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
                 + "<sheets><sheet name=\"Transactions\" sheetId=\"1\" r:id=\"rId1\"/><sheet name=\"Summary\" sheetId=\"2\" r:id=\"rId2\"/></sheets>"
-                + "<definedNames><definedName name=\"_xlnm._FilterDatabase\" localSheetId=\"0\" hidden=\"1\">Transactions!$A$1:$F$" + (n + 1) + "</definedName></definedNames>"
+                + "<definedNames><definedName name=\"_xlnm._FilterDatabase\" localSheetId=\"0\" hidden=\"1\">Transactions!$A$1:$G$" + (n + 1) + "</definedName></definedNames>"
                 + "</workbook>";
         String wbRels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
                 + "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
