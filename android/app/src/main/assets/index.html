@@ -452,9 +452,7 @@ body.noscroll{overflow:hidden}
 .catrow .x{width:36px;height:36px;border:0;background:transparent;color:var(--muted);border-radius:10px;display:grid;place-items:center;flex:none}
 .catnew{display:flex;gap:8px;margin-bottom:6px}
 .catnew input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--ink)}
-.shotbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
-.ordiv{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;margin:0 0 10px}
-.ordiv::before,.ordiv::after{content:"";flex:1;height:1px;background:var(--line)}
+
 .catpick label{position:relative}
 .catpick input{position:absolute;opacity:0;inset:0;margin:0}
 .catpick span{display:block;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600}
@@ -695,7 +693,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
       <h1 id="moneyTitle"></h1>
       <button class="iconbtn" data-mshift="1" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
-    <div class="mhead"><button class="btn small primary" id="anaBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>Analysis</button><button class="btn small ghost" id="smsBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>SMS / screenshot</button><button class="btn small ghost" id="stmtBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>Import statement</button><button class="btn small ghost" id="exportBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export PDF / Excel</button></div>
+    <div class="mhead"><button class="btn small primary" id="anaBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>Analysis</button><button class="btn small ghost" id="smsBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Add from SMS</button><button class="btn small ghost" id="stmtBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>Import statement</button><button class="btn small ghost" id="exportBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export PDF / Excel</button></div>
     <div class="summary">
       <div class="pig" id="moneyRing"></div>
       <div class="sumtext">
@@ -917,10 +915,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
 <!-- Paste a bank / UPI message -->
 <div class="scrim" id="smsSheet" hidden>
   <form class="sheet" id="smsForm" role="dialog" aria-labelledby="smsTitle" autocomplete="off">
-    <h2 id="smsTitle">Add from SMS or screenshot</h2>
-    <button type="button" class="btn ghost shotbtn" id="shotPick"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Choose a payment screenshot</button>
-    <p class="note" style="margin:6px 0 14px">Dayco reads the amount, name, date and UPI reference from a GPay, PhonePe, Paytm or bank app screenshot, on your phone. You can also <b>Share</b> a screenshot to Dayco from your gallery.</p>
-    <div class="ordiv"><span>or paste a message</span></div>
+    <h2 id="smsTitle">Add from SMS</h2>
     <ol class="smssteps">
       <li>In your SMS app, long-press the bank or UPI message and tap <b>Copy</b>.</li>
       <li>Long-press the box below and tap <b>Paste</b>.</li>
@@ -3579,116 +3574,6 @@ function fillTxFrom(r, what, quote) {
   $("#txShareMsg").textContent = quote;
   $("#txShare").className = "txshare" + (dup || r.failed || !r.amount ? " warn" : ""); $("#txShare").hidden = false;
 }
-
-/* ---------- reading a payment screenshot ----------
-   Tesseract.js (Apache-2.0) and its English model are built into the app; the picture is read on the phone and never leaves it. */
-let ocrReady = null, ocrIdle = null;
-function loadOcr() {
-  if (ocrReady) return ocrReady;
-  ocrReady = (async () => {
-    if (!NATIVE || !NATIVE.readAsset || !NATIVE.readAssetBase64) throw new Error("Text reader missing");
-    const blobUrl = (data, type) => URL.createObjectURL(new Blob([data], { type: type || "text/javascript" }));
-    const bytes = b64 => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
-    if (!window.Tesseract) await new Promise((res, rej) => {
-      const sc = document.createElement("script"); sc.src = blobUrl(NATIVE.readAsset("ocr/tesseract.min.js"));
-      sc.onload = res; sc.onerror = () => rej(new Error("Text reader didn't load")); document.head.appendChild(sc);
-    });
-    // phones without WebAssembly SIMD get the slower build
-    const simd = WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]));
-    const core = NATIVE.readAsset(simd ? "ocr/tesseract-core-simd-lstm.wasm.js" : "ocr/tesseract-core-lstm.wasm.js");
-    const lang = blobUrl(bytes(NATIVE.readAssetBase64("ocr/eng.traineddata.gz")), "application/gzip");
-    // the reader asks for its language file by URL; hand it the built-in copy instead (the app has no internet access)
-    const worker = `const __L=${JSON.stringify(lang)};const __f=self.fetch.bind(self);self.fetch=(u,o)=>/traineddata/.test(String(u))?__f(__L):__f(u,o);\n` + NATIVE.readAsset("ocr/worker.min.js");
-    return window.Tesseract.createWorker("eng", 1, { workerPath: blobUrl(worker), corePath: blobUrl(core) + "#core.wasm.js",
-      langPath: "https://app.daybell.local/ocr", workerBlobURL: false, cacheMethod: "none", gzip: true });
-  })();
-  ocrReady.catch(() => { ocrReady = null; });
-  return ocrReady;
-}
-async function readScreenshot(blob) {
-  const w = await loadOcr();
-  clearTimeout(ocrIdle);
-  // two passes: the normal layout reads the lines; "sparse text" also finds a big amount standing on its own
-  await w.setParameters({ tessedit_pageseg_mode: "6" });
-  const { data } = await w.recognize(blob);
-  await w.setParameters({ tessedit_pageseg_mode: "11" });
-  const sparse = (await w.recognize(blob)).data;
-  data.words = (data.words || []).concat(sparse.words || []);
-  // free the memory a minute after the last screenshot
-  ocrIdle = setTimeout(() => { const r = ocrReady; ocrReady = null; if (r) r.then(x => x.terminate()).catch(() => {}); }, 60000);
-  return data;
-}
-function parseScreenshot(text, words) {
-  const lines = String(text || "").split(/\n/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
-  const all = lines.join("\n");
-  // Amount: payment apps print it as the biggest number on screen.
-  let amount = null;
-  const nums = (words || []).map(w => ({ s: w.text.replace(/^(₹|rs\.?|inr|%|z|\?|f|=)/i, "").replace(/[.,]$/, ""), h: w.bbox.y1 - w.bbox.y0, raw: w.text }))
-    .filter(w => /^(\d{1,3}(,\d{2,3})+|\d{1,7})(\.\d{1,2})?$/.test(w.s) && !/:/.test(w.raw) && !(+w.s >= 1990 && +w.s <= 2100 && !/[₹,.]/.test(w.raw)));
-  // "₹" is often misread as 7, 2 or 3 in front of the number: if the same number was also read without it, drop that reading
-  const plain = new Set(nums.map(n => n.s));
-  for (let k = nums.length - 1; k >= 0; k--) if (/^[7235]/.test(nums[k].s) && plain.has(nums[k].s.slice(1).replace(/^,/, ""))) nums.splice(k, 1);
-  nums.sort((a, b) => b.h - a.h);
-  if (nums.length && (nums.length === 1 || nums[0].h > nums[1].h * 1.25)) amount = +nums[0].s.replace(/,/g, "");
-  if (!(amount > 0)) { const m = all.match(/(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)/i); if (m) amount = +m[1].replace(/,/g, ""); }
-  if (!(amount > 0) && nums.length) amount = +nums[0].s.replace(/,/g, "");
-  // Money out or in: whichever comes first, "to …" or "from …".
-  const outRe = /^(paid to|sent to|to)\b|\b(paid to|sent to|you paid|debited from|paid successfully|payment to)\b/im;
-  const inRe = /^(received from|from)\b|\b(received from|you received|money received|credited to|received successfully)\b/im;
-  const o = all.search(outRe), i = all.search(inRe);
-  const type = i >= 0 && (o < 0 || i < o) ? "income" : "expense";
-  // Who: the rest of that line, or the next line.
-  let who = "";
-  const mark = type === "income" ? /^(?:received from|from|money received from)\s*:?\s*(.*)$/i : /^(?:paid to|sent to|to|payment to)\s*:?\s*(.*)$/i;
-  for (let k = 0; k < lines.length && !who; k++) {
-    const m = lines[k].match(mark); if (!m) continue;
-    let w = m[1].trim() || (lines[k + 1] || "");
-    w = w.split(/\s+(?=\S*[\d₹])/)[0].replace(/\(.*$/, "").replace(/\b(banking name|upi id|upi|a\/c.*)$/i, "").replace(/[^a-z0-9 .&'@\-]/gi, " ").replace(/\s+/g, " ").trim();
-    if (w.includes("@")) w = w.split("@")[0].replace(/[._\-\d]+/g, " ").trim();
-    if (w.length >= 2 && !/^(you|your|self|bank|account)$/i.test(w)) who = titleCase(w).slice(0, 40);
-  }
-  const vpa = (all.match(/\b([a-z0-9][a-z0-9._\-]{1,40})\s?@\s?([a-z]{2,15})\b/i) || []);
-  if (!who && vpa[1]) who = titleCase(vpa[1].replace(/[._\-\d]+/g, " ").trim()).slice(0, 40);
-  // Date written on the screenshot, else today.
-  let date = today();
-  const dm = all.match(/\b(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s,]*(\d{4})\b/i) || all.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})\b/);
-  if (dm) {
-    const mon = isNaN(dm[2]) ? MONTHS[dm[2].toLowerCase().slice(0, 3)] : +dm[2], dt = new Date(+dm[3], mon - 1, +dm[1]);
-    if (mon && dt.getMonth() === mon - 1 && dt <= new Date(Date.now() + 864e5)) date = ymd(dt);
-  }
-  // UPI reference: the 12-digit number after "UPI transaction ID", "UTR", "UPI Ref No"…
-  const rm = all.match(/(?:upi\s*(?:transaction|txn|ref(?:erence)?)\.?\s*(?:id|no\.?|number)?|utr(?:\s*no\.?)?|transaction\s*id|ref\.?\s*no\.?)\s*:?\s*\n?\s*(\d{10,14})\b/i) || all.match(/\b(\d{12})\b/);
-  const ref = rm ? rm[1] : null;
-  const failed = /\b(failed|declined|pending|processing)\b/i.test(all) && !/\b(successful|completed|success)\b/i.test(all);
-  const method = /credit card|debit card|\bcard\b/i.test(all) && !/upi/i.test(all) ? "Card" : /neft|imps|rtgs/i.test(all) ? "Bank transfer" : "UPI";
-  let category = "Other";
-  const hay = `${who} ${vpa[0] || ""}`;
-  for (const [re, c] of type === "income" ? SMS_INCOME_CATS : SMS_CATS) if (re.test(hay)) { category = c; break; }
-  return { amount: amount > 0 ? amount : null, type, who, date, method, category, ref, failed, text: lines.join(" · ") };
-}
-window.daybellImageFile = async (type, b64) => {
-  if (!featureOn("money")) { toast("Turn on Money in Settings → Features to add payments"); return; }
-  $("#smsSheet").hidden = true;
-  if (curNote) closeNote();
-  showTab("money");
-  toast("Reading the screenshot…");
-  let data;
-  try {
-    const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    data = await readScreenshot(new Blob([u], { type: type || "image/png" }));
-  } catch (e) { toast("Couldn't read that picture. Try a clear, uncropped screenshot."); return; }
-  $("#toast").hidden = true;
-  const r = parseScreenshot(data.text, data.words);
-  if (!r.amount && !r.who) {
-    openTx(null);
-    $("#txShareHead").textContent = "Couldn't find a payment in that picture";
-    $("#txShareMsg").textContent = "Use a screenshot of the payment's details page, or type the entry in.";
-    $("#txShare").className = "txshare warn"; $("#txShare").hidden = false;
-    return;
-  }
-  fillTxFrom(r, "screenshot", "Read from your screenshot. Wrong? Just change it below.");
-};
-$("#shotPick").onclick = () => { if (NATIVE && NATIVE.openImage) NATIVE.openImage(); else toast("Choosing a picture needs the Dayco app"); };
 
 /* ---------- import a bank / UPI statement (PDF) ----------
    pdf.js (Apache-2.0) is built into the app and loaded only when needed. */

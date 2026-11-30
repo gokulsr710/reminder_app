@@ -31,18 +31,11 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private WebView web;
     private FrameLayout root;
-    private static final int REQ_SAVE = 42, REQ_BACKUP = 43, REQ_RESTORE = 44, REQ_STATEMENT = 45, REQ_IMAGE = 46;
+    private static final int REQ_SAVE = 42, REQ_BACKUP = 43, REQ_RESTORE = 44, REQ_STATEMENT = 45;
     private byte[] pendingFile;
     private String pendingName;
     private String pendingShare; // text shared to Dayco before the page was ready
-    private Uri pendingImage;    // a screenshot shared to Dayco before the page was ready
 
-    /** A payment screenshot shared to Dayco (Share -> Dayco from the gallery). */
-    private static Uri sharedImage(Intent i) {
-        if (i == null || !Intent.ACTION_SEND.equals(i.getAction()) || i.getType() == null || !i.getType().startsWith("image/")) return null;
-        Object u = i.getParcelableExtra(Intent.EXTRA_STREAM);
-        return u instanceof Uri ? (Uri) u : null;
-    }
 
     private static String sharedText(Intent i) {
         if (i == null) return null;
@@ -58,8 +51,6 @@ public class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        Uri img = sharedImage(intent);
-        if (img != null && web != null) { deliverImage(img); return; }
         String t = sharedText(intent);
         if (t != null && web != null) web.evaluateJavascript("window.daybellSharedText && window.daybellSharedText(" + JSONObject.quote(t) + ")", null);
     }
@@ -96,7 +87,6 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         AlarmService.ensureChannels(this);
         pendingShare = sharedText(getIntent());
-        pendingImage = sharedImage(getIntent());
 
         root = new FrameLayout(this);
         web = new WebView(this);
@@ -251,10 +241,9 @@ public class MainActivity extends Activity {
         } catch (Exception e) { backupResult(false, "Couldn't read that file (it may be too large)"); }
     }
 
-    /** Only the bundled PDF reader and text reader (OCR) files can be read this way. */
+    /** Only the bundled PDF reader files can be read this way. */
     private static final java.util.Set<String> ASSETS = new java.util.HashSet<>(java.util.Arrays.asList(
-        "pdfjs/pdf.min.js", "pdfjs/pdf.worker.min.js",
-        "ocr/tesseract.min.js", "ocr/worker.min.js", "ocr/tesseract-core-simd-lstm.wasm.js", "ocr/tesseract-core-lstm.wasm.js", "ocr/eng.traineddata.gz"));
+        "pdfjs/pdf.min.js", "pdfjs/pdf.worker.min.js"));
     private byte[] readBundled(String path) {
         if (!ASSETS.contains(path)) return null;
         try (InputStream in = getAssets().open(path)) {
@@ -269,32 +258,11 @@ public class MainActivity extends Activity {
         return b == null ? null : new String(b, StandardCharsets.UTF_8);
     }
 
-    /** Payment screenshot: pick an image and hand its bytes to the page, which reads the text on the phone. */
-    private void startImage() {
-        Intent i = Build.VERSION.SDK_INT >= 33 ? new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES)
-            : new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
-        try { startActivityForResult(i, REQ_IMAGE); }
-        catch (Exception e) {
-            try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), REQ_IMAGE); }
-            catch (Exception e2) { backupResult(false, "Couldn't open the photo picker"); }
-        }
-    }
-    private void deliverImage(Uri uri) {
-        if (uri == null || web == null) return;
-        try (InputStream in = getContentResolver().openInputStream(uri)) {
-            ByteArrayOutputStream buf = new ByteArrayOutputStream();
-            byte[] b = new byte[16384]; int n; long total = 0;
-            while ((n = in.read(b)) > 0) { total += n; if (total > 20L * 1024 * 1024) throw new Exception("too big"); buf.write(b, 0, n); }
-            String type = getContentResolver().getType(uri);
-            String b64 = android.util.Base64.encodeToString(buf.toByteArray(), android.util.Base64.NO_WRAP);
-            web.evaluateJavascript("window.daybellImageFile && window.daybellImageFile(" + JSONObject.quote(type == null ? "image/png" : type) + "," + JSONObject.quote(b64) + ")", null);
-        } catch (Exception e) { backupResult(false, "Couldn't read that picture (it may be too large)"); }
-    }
+
 
     @Override protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
         if (req == REQ_STATEMENT) { handleStatement(result, data); return; }
-        if (req == REQ_IMAGE) { if (result == RESULT_OK && data != null) deliverImage(data.getData()); return; }
         if (req == REQ_BACKUP || req == REQ_RESTORE) { handleBackupResult(req, result, data); return; }
         if (req != REQ_SAVE) return;
         byte[] bytes = pendingFile;
@@ -382,10 +350,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void openStatement() { runOnUiThread(MainActivity.this::startStatement); }
         @JavascriptInterface public String readAsset(String path) { return readPdfAsset(path); }
-        @JavascriptInterface public String readAssetBase64(String path) { byte[] b = readBundled(path); return b == null ? null : android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP); }
-        @JavascriptInterface public void openImage() { runOnUiThread(MainActivity.this::startImage); }
         @JavascriptInterface public String takeShared() {
-            if (pendingImage != null) { Uri u = pendingImage; pendingImage = null; runOnUiThread(() -> deliverImage(u)); }
             String t = pendingShare; pendingShare = null; return t;
         }
         @JavascriptInterface public void saveBackup(String name, String json) { runOnUiThread(() -> startBackup(name, json)); }
