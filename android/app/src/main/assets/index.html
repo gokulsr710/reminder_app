@@ -442,6 +442,19 @@ body.noscroll{overflow:hidden}
 .seg.typeseg input:checked + span{background:var(--money);color:var(--on-money)}
 .field .seg label,.field .catpick label{text-transform:none;letter-spacing:normal;font-size:14px;font-weight:600;color:var(--ink)}
 .catpick{display:flex;flex-wrap:wrap;gap:6px}
+.catpick .catadd{border:1px dashed var(--line);background:transparent;border-radius:10px;padding:7px 11px;font:600 13px var(--body);color:var(--muted)}
+#catSheet{z-index:25}
+.catlist{display:grid;gap:6px;max-height:42vh;overflow-y:auto;margin-bottom:10px}
+.catrow{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:4px 4px 4px 12px}
+.catrow input{flex:1;min-width:0;border:0;background:transparent;font:600 15px var(--body);color:var(--ink);padding:8px 0}
+.catrow input:focus{outline:none}
+.catrow em{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}
+.catrow .x{width:36px;height:36px;border:0;background:transparent;color:var(--muted);border-radius:10px;display:grid;place-items:center;flex:none}
+.catnew{display:flex;gap:8px;margin-bottom:6px}
+.catnew input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--ink)}
+.shotbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.ordiv{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;margin:0 0 10px}
+.ordiv::before,.ordiv::after{content:"";flex:1;height:1px;background:var(--line)}
 .catpick label{position:relative}
 .catpick input{position:absolute;opacity:0;inset:0;margin:0}
 .catpick span{display:block;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600}
@@ -682,7 +695,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
       <h1 id="moneyTitle"></h1>
       <button class="iconbtn" data-mshift="1" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
-    <div class="mhead"><button class="btn small primary" id="anaBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>Analysis</button><button class="btn small ghost" id="smsBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Add from SMS</button><button class="btn small ghost" id="stmtBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>Import statement</button><button class="btn small ghost" id="exportBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export PDF / Excel</button></div>
+    <div class="mhead"><button class="btn small primary" id="anaBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>Analysis</button><button class="btn small ghost" id="smsBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>SMS / screenshot</button><button class="btn small ghost" id="stmtBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>Import statement</button><button class="btn small ghost" id="exportBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export PDF / Excel</button></div>
     <div class="summary">
       <div class="pig" id="moneyRing"></div>
       <div class="sumtext">
@@ -749,6 +762,8 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
     <div class="set" data-feature="money">
       <div class="srow"><div class="l"><strong>Currency</strong><span>Shown on amounts and exports</span></div>
         <select id="setCurrency" aria-label="Currency"><option value="₹">₹ Rupee</option><option value="$">$ Dollar</option><option value="€">€ Euro</option><option value="£">£ Pound</option><option value="AED ">AED Dirham</option></select></div>
+      <div class="srow"><div class="l"><strong>Categories</strong><span>Add, rename or remove expense and income categories</span></div>
+        <button type="button" class="btn small ghost" id="setCats">Edit</button></div>
       <div class="srow"><div class="l"><strong>Monthly budget</strong><span>Leave empty for no budget</span></div>
         <input type="number" id="setBudget" inputmode="numeric" min="0" step="500" placeholder="None" aria-label="Monthly budget" style="max-width:120px"></div>
     </div>
@@ -902,7 +917,10 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
 <!-- Paste a bank / UPI message -->
 <div class="scrim" id="smsSheet" hidden>
   <form class="sheet" id="smsForm" role="dialog" aria-labelledby="smsTitle" autocomplete="off">
-    <h2 id="smsTitle">Add from SMS</h2>
+    <h2 id="smsTitle">Add from SMS or screenshot</h2>
+    <button type="button" class="btn ghost shotbtn" id="shotPick"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Choose a payment screenshot</button>
+    <p class="note" style="margin:6px 0 14px">Dayco reads the amount, name, date and UPI reference from a GPay, PhonePe, Paytm or bank app screenshot, on your phone. You can also <b>Share</b> a screenshot to Dayco from your gallery.</p>
+    <div class="ordiv"><span>or paste a message</span></div>
     <ol class="smssteps">
       <li>In your SMS app, long-press the bank or UPI message and tap <b>Copy</b>.</li>
       <li>Long-press the box below and tap <b>Paste</b>.</li>
@@ -991,6 +1009,21 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
   </form>
 </div>
 
+<!-- Category editor -->
+<div class="scrim" id="catSheet" hidden>
+  <form class="sheet" id="catForm" autocomplete="off" role="dialog" aria-labelledby="catTitle">
+    <h2 id="catTitle">Categories</h2>
+    <div class="seg typeseg" role="radiogroup" aria-label="Type" style="grid-template-columns:1fr 1fr">
+      <label><input type="radio" name="catType" value="expense" checked><span>Expense</span></label>
+      <label><input type="radio" name="catType" value="income"><span>Income</span></label>
+    </div>
+    <p class="note" style="margin:0 0 10px">Tap a name to rename it; entries move with it. Removing one moves its entries to Other.</p>
+    <div class="catlist" id="catList"></div>
+    <div class="catnew"><input type="text" id="catNew" maxlength="24" placeholder="New category, e.g. Fuel" aria-label="New category"><button type="submit" class="btn primary small" id="catAdd">Add</button></div>
+    <div class="actions"><button type="button" class="btn ghost" id="catDone">Done</button></div>
+  </form>
+</div>
+
 <!-- Money entry editor -->
 <div class="scrim" id="txSheet" hidden>
   <form class="sheet" id="txForm" autocomplete="off" role="dialog" aria-labelledby="txSheetTitle">
@@ -1002,6 +1035,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
     </div>
     <div class="field"><label for="txAmount">Amount</label><input type="number" id="txAmount" class="amt" inputmode="decimal" min="0.01" step="0.01" placeholder="0" required></div>
     <div class="field"><label>Category</label><div class="catpick" id="txCats"></div></div>
+    <div class="field" id="txFromF" hidden><label for="txFrom">From</label><input type="text" id="txFrom" maxlength="60" placeholder="Who gave it, or the source, e.g. Devika, Salary" list="txFromList"><datalist id="txFromList"></datalist></div>
     <div class="field"><label for="txNote">Note</label><input type="text" id="txNote" maxlength="80" placeholder="e.g. Lunch with team"></div>
     <div class="row">
       <div class="field"><label for="txDate">Date</label><input type="date" id="txDate" required></div>
@@ -1099,7 +1133,8 @@ function loadLocal() {
   try {
     const r = JSON.parse(localStorage.getItem(LS) || "null");
     if (r) { S.tasks = r.tasks || []; S.meals = r.meals || []; S.money = r.money || []; S.water = r.water || {}; S.body = r.body || { entries: [] }; if (r.settings && !r.settings.noteLayoutV2) { r.settings.noteLayout = "list"; r.settings.noteLayoutV2 = true; }
-    S.notes = (r.notes || []).map(n => { delete n.archived; delete n.reminder; delete n.reminderDone; return n; }); S.myFoods = r.myFoods || {}; S.noteLabels = r.noteLabels || []; Object.assign(S.settings, r.settings || {}); }
+    S.notes = (r.notes || []).map(n => { delete n.archived; delete n.reminder; delete n.reminderDone; return n; }); S.myFoods = r.myFoods || {}; S.noteLabels = r.noteLabels || []; Object.assign(S.settings, r.settings || {});
+    if (!S.settings.fromV1) { S.money.forEach(t => { if (t.type === "income" && !t.from && t.note && (t.ref || t.imported)) { t.from = t.note; t.note = ""; } }); S.settings.fromV1 = true; } }
   } catch (e) {}
 }
 const NATIVE = window.DaybellNative || null;
@@ -2457,6 +2492,7 @@ function noteAlarmTasks() {
 /* Phone Back button: close what's open on top before leaving the app. */
 window.daybellBack = () => {
   if (!$("#pwSheet").hidden) { $("#pwSheet").hidden = true; stmtBytes = null; return true; }
+  if (!$("#catSheet").hidden) { closeCats(); return true; }
   if (!$("#anaScreen").hidden && [...document.querySelectorAll(".scrim")].every(el => el.hidden)) { closeAnalysis(); return true; }
   if (!$("#stSheet").hidden) { $("#stCancel").onclick(); return true; }
   if (!$("#typeSheet").hidden) { endTyped(false); return true; }
@@ -2566,16 +2602,77 @@ function renderMoney() {
   $("#moneyList").innerHTML = days.map(d => {
     const L = dayLabel(d.date), net = d.items.reduce((s, t) => s + (t.type === "income" ? 1 : -1) * (+t.amount || 0), 0);
     return `<div class="day"><h3><span>${esc(L.rel)}, ${esc(L.date)}</span><span class="num">${net < 0 ? "−" : "+"}${money(Math.abs(net))}</span></h3>` +
-      d.items.map(t => `<button class="tx ${t.type === "income" ? "in" : ""} ${moneySel && moneySel.has(t.id) ? "picked" : ""}" data-tx="${t.id}">${moneySel && moneySel.has(t.id) ? '<span class="mcheck"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>' : `<span class="ic">${esc((t.category || "?").slice(0, 1))}</span>`}<span class="m"><b>${esc(t.note || t.category)}</b><span>${esc(t.note ? t.category + " · " : "")}${esc(t.method || "")}</span></span><span class="a num">${t.type === "income" ? "+" : "−"}${money(t.amount)}</span></button>`).join("") + `</div>`;
+      d.items.map(t => `<button class="tx ${t.type === "income" ? "in" : ""} ${moneySel && moneySel.has(t.id) ? "picked" : ""}" data-tx="${t.id}">${moneySel && moneySel.has(t.id) ? '<span class="mcheck"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>' : `<span class="ic">${esc((t.category || "?").slice(0, 1))}</span>`}<span class="m"><b>${esc(txLabel(t))}</b><span>${esc([t.note && t.from ? "From " + t.from : "", t.note || t.from ? t.category : "", t.method || ""].filter(Boolean).join(" · "))}</span></span><span class="a num">${t.type === "income" ? "+" : "−"}${money(t.amount)}</span></button>`).join("") + `</div>`;
   }).join("");
 }
 
 let txEditing = null, txShareRef = null;
+// Your own categories (Settings → Money → Categories); "Other" is always there, last.
+const catList = type => {
+  const own = (S.settings.cats || {})[type];
+  const base = Array.isArray(own) ? own : CATS[type];
+  return [...base.filter(c => c && c !== "Other"), "Other"];
+};
+const fitCat = (type, c) => catList(type).includes(c) ? c : "Other"; // for automatic categories (SMS, statements)
+const txLabel = t => t.note || t.from || t.category || "Entry";
 function fillCats(type, selected) {
-  const list = [...CATS[type]];
+  const list = catList(type);
   if (selected && !list.includes(selected)) list.splice(list.length - 1, 0, selected);
-  $("#txCats").innerHTML = list.map((c, i) => `<label><input type="radio" name="txCat" value="${esc(c)}" ${(selected ? c === selected : i === 0) ? "checked" : ""}><span>${esc(c)}</span></label>`).join("");
+  $("#txCats").innerHTML = list.map((c, i) => `<label><input type="radio" name="txCat" value="${esc(c)}" ${(selected ? c === selected : i === 0) ? "checked" : ""}><span>${esc(c)}</span></label>`).join("")
+    + `<button type="button" class="catadd" id="txCatAdd">+ Edit</button>`;
+  $("#txFromF").hidden = type !== "income";
 }
+$("#txCats").addEventListener("click", e => { if (e.target.closest("#txCatAdd")) openCats(document.querySelector('input[name="txType"]:checked').value, true); });
+let catType = "expense", catFromTx = false;
+function openCats(type, fromTx) {
+  catType = type || "expense"; catFromTx = !!fromTx;
+  document.querySelector(`input[name="catType"][value="${catType}"]`).checked = true;
+  $("#catNew").value = ""; paintCats(); $("#catSheet").hidden = false;
+}
+function paintCats() {
+  const used = {}; S.money.forEach(t => { if (t.type === catType) used[t.category] = (used[t.category] || 0) + 1; });
+  $("#catList").innerHTML = catList(catType).map(c => c === "Other"
+    ? `<div class="catrow"><input value="Other" disabled aria-label="Other"><em>always kept${used.Other ? " · " + used.Other : ""}</em><span style="width:36px"></span></div>`
+    : `<div class="catrow"><input value="${esc(c)}" data-cat="${esc(c)}" maxlength="24" aria-label="Rename ${esc(c)}"><em>${used[c] ? used[c] + (used[c] === 1 ? " entry" : " entries") : ""}</em><button type="button" class="x" data-catdel="${esc(c)}" aria-label="Remove ${esc(c)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join("");
+}
+function saveCats(list) { S.settings.cats = Object.assign({}, S.settings.cats, { [catType]: list.filter(c => c !== "Other") }); saveLocal(); render(); }
+function closeCats() {
+  if (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cat) document.activeElement.blur();
+  $("#catSheet").hidden = true;
+  if (catFromTx && !$("#txSheet").hidden) { const sel = document.querySelector('input[name="txCat"]:checked'); fillCats(document.querySelector('input[name="txType"]:checked').value, sel ? fitCat(document.querySelector('input[name="txType"]:checked').value, sel.value) : null); }
+}
+document.querySelectorAll('input[name="catType"]').forEach(r => r.onchange = e => { catType = e.target.value; paintCats(); });
+$("#catForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("#catNew").value.replace(/\s+/g, " ").trim(); if (!name) return;
+  const list = catList(catType);
+  if (list.some(c => c.toLowerCase() === name.toLowerCase())) { toast(`“${name}” is already there`); return; }
+  saveCats([...list.filter(c => c !== "Other"), name]); $("#catNew").value = ""; paintCats();
+  toast(`Added “${name}”`);
+});
+$("#catList").addEventListener("change", e => {
+  const inp = e.target.closest("[data-cat]"); if (!inp) return;
+  const old = inp.dataset.cat, name = inp.value.replace(/\s+/g, " ").trim();
+  const list = catList(catType);
+  if (!name || name === old) { inp.value = old; return; }
+  if (name.toLowerCase() === "other" || list.some(c => c !== old && c.toLowerCase() === name.toLowerCase())) { inp.value = old; toast(`“${name}” is already there`); return; }
+  S.money.forEach(t => { if (t.type === catType && t.category === old) t.category = name; });
+  saveCats(list.map(c => c === old ? name : c)); paintCats();
+  toast(`Renamed to “${name}”`);
+});
+$("#catList").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.cat) { e.preventDefault(); e.target.blur(); } });
+$("#catList").addEventListener("click", e => {
+  const b = e.target.closest("[data-catdel]"); if (!b) return;
+  const c = b.dataset.catdel, list = catList(catType), moved = S.money.filter(t => t.type === catType && t.category === c), type = catType;
+  moved.forEach(t => { t.category = "Other"; });
+  saveCats(list.filter(x => x !== c)); paintCats();
+  toast(moved.length ? `Removed “${c}”; ${moved.length} ${moved.length === 1 ? "entry" : "entries"} moved to Other` : `Removed “${c}”`, () => {
+    moved.forEach(t => { t.category = c; }); catType = type; saveCats(list); if (!$("#catSheet").hidden) paintCats();
+  });
+});
+$("#catDone").onclick = closeCats;
+$("#catSheet").addEventListener("click", e => { if (e.target.id === "catSheet") closeCats(); });
+$("#setCats").onclick = () => openCats("expense", false);
 function openTx(t) {
   txEditing = t ? t.id : null;
   const type = t ? t.type : "expense";
@@ -2583,6 +2680,9 @@ function openTx(t) {
   $(type === "income" ? "#txIncome" : "#txExpense").checked = true;
   $("#txAmount").value = t ? t.amount : "";
   $("#txNote").value = t ? (t.note || "") : "";
+  $("#txFrom").value = t ? (t.from || "") : "";
+  const froms = [...new Set(S.money.filter(x => x.type === "income" && x.from).sort((a, b) => (b.at || 0) - (a.at || 0)).map(x => x.from))].slice(0, 30);
+  $("#txFromList").innerHTML = froms.map(f => `<option value="${esc(f)}">`).join("");
   $("#txDate").value = t ? t.date : (view.month === today().slice(0, 7) ? today() : view.month + "-01");
   $("#txMethod").value = t ? (t.method || "UPI") : (S.settings.lastMethod || "UPI");
   fillCats(type, t ? t.category : null);
@@ -2603,6 +2703,8 @@ $("#txForm").addEventListener("submit", e => {
   t.amount = amount;
   t.category = (document.querySelector('input[name="txCat"]:checked') || { value: "Other" }).value;
   t.note = $("#txNote").value.trim();
+  const from = $("#txFrom").value.replace(/\s+/g, " ").trim();
+  if (t.type === "income" && from) t.from = from; else delete t.from;
   t.date = $("#txDate").value;
   t.method = $("#txMethod").value;
   S.settings.lastMethod = t.method;
@@ -2636,7 +2738,7 @@ $("#typeSheet").addEventListener("click", e => { if (e.target.id === "typeSheet"
 async function deleteMoney(ids) {
   const list = S.money.filter(x => ids.includes(x.id)); if (!list.length) return false;
   const total = list.reduce((a, t) => a + (t.type === "income" ? 1 : -1) * (+t.amount || 0), 0);
-  const what = list.length === 1 ? `“${list[0].note || list[0].category}” (${list[0].type === "income" ? "+" : "−"}${money(list[0].amount)})` : `${list.length} entries (net ${total < 0 ? "−" : "+"}${money(Math.abs(total))})`;
+  const what = list.length === 1 ? `“${txLabel(list[0])}” (${list[0].type === "income" ? "+" : "−"}${money(list[0].amount)})` : `${list.length} entries (net ${total < 0 ? "−" : "+"}${money(Math.abs(total))})`;
   const ok = await confirmTyped(list.length === 1 ? "Delete this entry?" : `Delete ${list.length} entries?`, `${what} will be removed from your money records.`, "money");
   if (!ok) return false;
   const copies = list.map(plain);
@@ -2860,7 +2962,7 @@ $("#exForm").addEventListener("submit", e => {
   const list = exportList();
   if (!list.length) { toast("Nothing to export in this period"); return; }
   const rows = [...list].reverse().map(t => ({
-    date: t.date, type: t.type === "income" ? "Income" : "Expense", category: t.category || "", note: t.note || "",
+    date: t.date, type: t.type === "income" ? "Income" : "Expense", category: t.category || "", note: t.from ? (t.note ? `From ${t.from}: ${t.note}` : `From ${t.from}`) : (t.note || ""),
     method: t.method || "", amount: (t.type === "income" ? 1 : -1) * (+t.amount || 0)
   }));
   const T = totals(list);
@@ -3220,30 +3322,33 @@ $("#testAlarm").onclick = () => {
 /* ---------- money analysis (pie chart and insights) ----------
    Each category keeps the same colour every month (colour follows the category, never its rank);
    rarer categories share a neutral "Other". Colours come from a colour-blind-checked palette. */
-const ANA_SLOTS = {
-  expense: ["Food", "Groceries", "Transport", "Bills", "Shopping", "Health", "Entertainment", "Rent"],
-  income: ["Salary", "Business", "Freelance", "Gift", "Refund", "Interest"]
-};
-const anaColor = (kind, cat) => { const i = ANA_SLOTS[kind].indexOf(cat); return i < 0 ? "var(--s-other)" : `var(--s${i + 1})`; };
+const anaWho = t => ((t.type === "income" && t.from) || t.note || t.category || "Unnamed").trim();
 let ana = { ym: null, kind: "expense", sel: null, by: null };
 
 function anaGroups(list, kind, mode) {
   const by = {};
   if (mode === "who") { // each person or shop gets a colour by size this month; the smallest share one
-    list.filter(t => t.type === kind).forEach(t => { const k = (t.note || t.category || "Unnamed").trim(); (by[k] = by[k] || { name: k, amount: 0, items: [] }).amount += +t.amount || 0; by[k].items.push(t); });
+    list.filter(t => t.type === kind).forEach(t => { const k = anaWho(t); (by[k] = by[k] || { name: k, amount: 0, items: [] }).amount += +t.amount || 0; by[k].items.push(t); });
     const all = Object.values(by).sort((a, b) => b.amount - a.amount);
     const top = all.length > 8 ? all.slice(0, 7) : all, rest = all.slice(top.length);
     top.forEach((g, i) => { g.color = `var(--s${i + 1})`; });
     if (rest.length) top.push({ name: `${rest.length} others`, amount: rest.reduce((s, g) => s + g.amount, 0), items: rest.flatMap(g => g.items), color: "var(--s-other)" });
     return top;
   }
-  list.filter(t => t.type === kind).forEach(t => {
-    const c = ANA_SLOTS[kind].includes(t.category) ? t.category : "Other";
-    (by[c] = by[c] || { name: c, amount: 0, items: [] }).amount += +t.amount || 0;
-    by[c].items.push(t);
-  });
-  // fixed slot order, then Other last, so slices never jump around between months
-  return Object.values(by).map(g => ({ ...g, color: anaColor(kind, g.name) })).sort((a, b) => (a.name === "Other") - (b.name === "Other") || ANA_SLOTS[kind].indexOf(a.name) - ANA_SLOTS[kind].indexOf(b.name));
+  // categories in your own order (Settings → Categories), Other last, so colours stay put; more than 8 fold into Other
+  const order = catList(kind), rank = c => { const i = order.indexOf(c); return i < 0 ? order.length - 1.5 : i; };
+  list.filter(t => t.type === kind).forEach(t => { const c = t.category || "Other"; (by[c] = by[c] || { name: c, amount: 0, items: [] }).amount += +t.amount || 0; by[c].items.push(t); });
+  let all = Object.values(by), other = by.Other || null;
+  all = all.filter(g => g.name !== "Other");
+  if (all.length > (other ? 7 : 8)) {
+    const keep = all.slice().sort((a, b) => b.amount - a.amount).slice(0, 7), drop = all.filter(g => !keep.includes(g));
+    other = other || { name: "Other", amount: 0, items: [] };
+    drop.forEach(g => { other.amount += g.amount; other.items.push(...g.items); });
+    all = keep;
+  }
+  all.sort((a, b) => rank(a.name) - rank(b.name)).forEach((g, i) => { g.color = `var(--s${i + 1})`; });
+  if (other) { other.color = "var(--s-other)"; all.push(other); }
+  return all;
 }
 function donut(groups, total, kind, sel) {
   const R = 84, r = 56, C = 100, gap = groups.length > 1 ? 1.2 : 0; // degrees of surface between slices
@@ -3301,7 +3406,7 @@ function renderAnalysis() {
   const bars = perDay.map((v, i) => v ? `<rect x="${(i * bw + 1).toFixed(1)}" y="${(H - 14 - v / maxDay * (H - 22)).toFixed(1)}" width="${Math.max(2, bw - 2).toFixed(1)}" height="${(v / maxDay * (H - 22)).toFixed(1)}" rx="2" class="${i === peak ? "pk" : ""}"><title>${i + 1} ${esc(monthName(ym).split(" ")[0])}: ${money(v)}</title></rect>` : "").join("");
   // top payees / payers
   const who = {};
-  list.filter(t => t.type === kind).forEach(t => { const k = (t.note || t.category || "Other").trim(); (who[k] = who[k] || { n: k, a: 0, c: 0 }); who[k].a += +t.amount || 0; who[k].c++; });
+  list.filter(t => t.type === kind).forEach(t => { const k = anaWho(t); (who[k] = who[k] || { n: k, a: 0, c: 0 }); who[k].a += +t.amount || 0; who[k].c++; });
   const top = Object.values(who).sort((a, b) => b.a - a.a).slice(0, 5);
   // payment method
   const meth = {};
@@ -3319,7 +3424,7 @@ function renderAnalysis() {
       <i style="background:${g.color}"></i><span class="nm">${esc(g.name)}<em>${g.items.length} entr${g.items.length === 1 ? "y" : "ies"}</em></span>
       <span class="bar"><s style="width:${Math.max(2, g.amount / maxG * 100)}%;background:${g.color}"></s></span>
       <b class="num">${money(g.amount)}</b><em class="pc num">${pctOf(g.amount, total)}</em></button>`).join("")}</div>
-    ${sel ? `<div class="anasec"><h3>${esc(sel.name)} in ${esc(monthName(ym))}</h3>${sel.items.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0)).map(t => `<div class="anatx" data-anatx="${esc(t.id)}" role="button" tabindex="0"><span>${esc(dayLabel(t.date).date)}</span><b>${esc(t.note || t.category)}</b><em class="num">${money(t.amount)}</em></div>`).join("")}</div>` : ""}
+    ${sel ? `<div class="anasec"><h3>${esc(sel.name)} in ${esc(monthName(ym))}</h3>${sel.items.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0)).map(t => `<div class="anatx" data-anatx="${esc(t.id)}" role="button" tabindex="0"><span>${esc(dayLabel(t.date).date)}</span><b>${esc(mode === "who" || !t.from ? txLabel(t) : t.from + (t.note ? " · " + t.note : ""))}</b><em class="num">${money(t.amount)}</em></div>`).join("")}</div>` : ""}
     <div class="anacards">
       ${vs}
       <div class="anacard"><span>${mode === "who" ? (kind === "expense" ? "Paid most to" : "Most from") : "Biggest category"}</span><b>${esc(big.name)}</b><em class="num">${money(big.amount)} · ${pctOf(big.amount, total)}</em></div>
@@ -3453,21 +3558,137 @@ window.daybellSharedText = text => {
     $("#txShare").className = "txshare warn"; $("#txShare").hidden = false;
     return;
   }
+  fillTxFrom(r, "message", `“${r.text.slice(0, 160)}${r.text.length > 160 ? "…" : ""}”`);
+};
+function fillTxFrom(r, what, quote) {
   view.month = r.date.slice(0, 7); render();
   openTx(null);
   $(r.type === "income" ? "#txIncome" : "#txExpense").checked = true;
-  fillCats(r.type, r.category);
-  $("#txAmount").value = r.amount;
-  $("#txNote").value = r.who || "";
+  fillCats(r.type, fitCat(r.type, r.category));
+  $("#txAmount").value = r.amount || "";
+  if (r.type === "income") { $("#txFrom").value = r.who || ""; $("#txNote").value = ""; } else $("#txNote").value = r.who || "";
   $("#txDate").value = r.date;
   $("#txMethod").value = r.method;
   txShareRef = r.ref || null;
-  const dup = S.money.find(x => +x.amount === r.amount && x.type === r.type && x.date === r.date && (!r.who || (x.note || "").toLowerCase() === r.who.toLowerCase()));
-  $("#txShareHead").textContent = dup ? `This looks already saved (${dup.note || dup.category}, ${money(dup.amount)}). Save again only if it's a second payment.`
-    : `Filled in from the message. Check it and tap Save.`;
-  $("#txShareMsg").textContent = `“${r.text.slice(0, 160)}${r.text.length > 160 ? "…" : ""}”`;
-  $("#txShare").className = "txshare" + (dup ? " warn" : ""); $("#txShare").hidden = false;
+  const who = (r.who || "").toLowerCase();
+  const dup = (r.ref && S.money.find(x => x.ref === r.ref)) || S.money.find(x => +x.amount === r.amount && x.type === r.type && x.date === r.date && (!who || (x.note || "").toLowerCase() === who || (x.from || "").toLowerCase() === who));
+  $("#txShareHead").textContent = dup ? `This looks already saved (${txLabel(dup)}, ${money(dup.amount)}). Save again only if it's a second payment.`
+    : r.failed ? `This payment looks failed or pending. Save it only if the money really moved.`
+    : !r.amount ? `Couldn't read the amount. Type it in, check the rest and tap Save.`
+    : `Filled in from the ${what}. Check it and tap Save.`;
+  $("#txShareMsg").textContent = quote;
+  $("#txShare").className = "txshare" + (dup || r.failed || !r.amount ? " warn" : ""); $("#txShare").hidden = false;
+}
+
+/* ---------- reading a payment screenshot ----------
+   Tesseract.js (Apache-2.0) and its English model are built into the app; the picture is read on the phone and never leaves it. */
+let ocrReady = null, ocrIdle = null;
+function loadOcr() {
+  if (ocrReady) return ocrReady;
+  ocrReady = (async () => {
+    if (!NATIVE || !NATIVE.readAsset || !NATIVE.readAssetBase64) throw new Error("Text reader missing");
+    const blobUrl = (data, type) => URL.createObjectURL(new Blob([data], { type: type || "text/javascript" }));
+    const bytes = b64 => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+    if (!window.Tesseract) await new Promise((res, rej) => {
+      const sc = document.createElement("script"); sc.src = blobUrl(NATIVE.readAsset("ocr/tesseract.min.js"));
+      sc.onload = res; sc.onerror = () => rej(new Error("Text reader didn't load")); document.head.appendChild(sc);
+    });
+    // phones without WebAssembly SIMD get the slower build
+    const simd = WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]));
+    const core = NATIVE.readAsset(simd ? "ocr/tesseract-core-simd-lstm.wasm.js" : "ocr/tesseract-core-lstm.wasm.js");
+    const lang = blobUrl(bytes(NATIVE.readAssetBase64("ocr/eng.traineddata.gz")), "application/gzip");
+    // the reader asks for its language file by URL; hand it the built-in copy instead (the app has no internet access)
+    const worker = `const __L=${JSON.stringify(lang)};const __f=self.fetch.bind(self);self.fetch=(u,o)=>/traineddata/.test(String(u))?__f(__L):__f(u,o);\n` + NATIVE.readAsset("ocr/worker.min.js");
+    return window.Tesseract.createWorker("eng", 1, { workerPath: blobUrl(worker), corePath: blobUrl(core) + "#core.wasm.js",
+      langPath: "https://app.daybell.local/ocr", workerBlobURL: false, cacheMethod: "none", gzip: true });
+  })();
+  ocrReady.catch(() => { ocrReady = null; });
+  return ocrReady;
+}
+async function readScreenshot(blob) {
+  const w = await loadOcr();
+  clearTimeout(ocrIdle);
+  // two passes: the normal layout reads the lines; "sparse text" also finds a big amount standing on its own
+  await w.setParameters({ tessedit_pageseg_mode: "6" });
+  const { data } = await w.recognize(blob);
+  await w.setParameters({ tessedit_pageseg_mode: "11" });
+  const sparse = (await w.recognize(blob)).data;
+  data.words = (data.words || []).concat(sparse.words || []);
+  // free the memory a minute after the last screenshot
+  ocrIdle = setTimeout(() => { const r = ocrReady; ocrReady = null; if (r) r.then(x => x.terminate()).catch(() => {}); }, 60000);
+  return data;
+}
+function parseScreenshot(text, words) {
+  const lines = String(text || "").split(/\n/).map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const all = lines.join("\n");
+  // Amount: payment apps print it as the biggest number on screen.
+  let amount = null;
+  const nums = (words || []).map(w => ({ s: w.text.replace(/^(₹|rs\.?|inr|%|z|\?|f|=)/i, "").replace(/[.,]$/, ""), h: w.bbox.y1 - w.bbox.y0, raw: w.text }))
+    .filter(w => /^(\d{1,3}(,\d{2,3})+|\d{1,7})(\.\d{1,2})?$/.test(w.s) && !/:/.test(w.raw) && !(+w.s >= 1990 && +w.s <= 2100 && !/[₹,.]/.test(w.raw)));
+  // "₹" is often misread as 7, 2 or 3 in front of the number: if the same number was also read without it, drop that reading
+  const plain = new Set(nums.map(n => n.s));
+  for (let k = nums.length - 1; k >= 0; k--) if (/^[7235]/.test(nums[k].s) && plain.has(nums[k].s.slice(1).replace(/^,/, ""))) nums.splice(k, 1);
+  nums.sort((a, b) => b.h - a.h);
+  if (nums.length && (nums.length === 1 || nums[0].h > nums[1].h * 1.25)) amount = +nums[0].s.replace(/,/g, "");
+  if (!(amount > 0)) { const m = all.match(/(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)/i); if (m) amount = +m[1].replace(/,/g, ""); }
+  if (!(amount > 0) && nums.length) amount = +nums[0].s.replace(/,/g, "");
+  // Money out or in: whichever comes first, "to …" or "from …".
+  const outRe = /^(paid to|sent to|to)\b|\b(paid to|sent to|you paid|debited from|paid successfully|payment to)\b/im;
+  const inRe = /^(received from|from)\b|\b(received from|you received|money received|credited to|received successfully)\b/im;
+  const o = all.search(outRe), i = all.search(inRe);
+  const type = i >= 0 && (o < 0 || i < o) ? "income" : "expense";
+  // Who: the rest of that line, or the next line.
+  let who = "";
+  const mark = type === "income" ? /^(?:received from|from|money received from)\s*:?\s*(.*)$/i : /^(?:paid to|sent to|to|payment to)\s*:?\s*(.*)$/i;
+  for (let k = 0; k < lines.length && !who; k++) {
+    const m = lines[k].match(mark); if (!m) continue;
+    let w = m[1].trim() || (lines[k + 1] || "");
+    w = w.split(/\s+(?=\S*[\d₹])/)[0].replace(/\(.*$/, "").replace(/\b(banking name|upi id|upi|a\/c.*)$/i, "").replace(/[^a-z0-9 .&'@\-]/gi, " ").replace(/\s+/g, " ").trim();
+    if (w.includes("@")) w = w.split("@")[0].replace(/[._\-\d]+/g, " ").trim();
+    if (w.length >= 2 && !/^(you|your|self|bank|account)$/i.test(w)) who = titleCase(w).slice(0, 40);
+  }
+  const vpa = (all.match(/\b([a-z0-9][a-z0-9._\-]{1,40})\s?@\s?([a-z]{2,15})\b/i) || []);
+  if (!who && vpa[1]) who = titleCase(vpa[1].replace(/[._\-\d]+/g, " ").trim()).slice(0, 40);
+  // Date written on the screenshot, else today.
+  let date = today();
+  const dm = all.match(/\b(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s,]*(\d{4})\b/i) || all.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})\b/);
+  if (dm) {
+    const mon = isNaN(dm[2]) ? MONTHS[dm[2].toLowerCase().slice(0, 3)] : +dm[2], dt = new Date(+dm[3], mon - 1, +dm[1]);
+    if (mon && dt.getMonth() === mon - 1 && dt <= new Date(Date.now() + 864e5)) date = ymd(dt);
+  }
+  // UPI reference: the 12-digit number after "UPI transaction ID", "UTR", "UPI Ref No"…
+  const rm = all.match(/(?:upi\s*(?:transaction|txn|ref(?:erence)?)\.?\s*(?:id|no\.?|number)?|utr(?:\s*no\.?)?|transaction\s*id|ref\.?\s*no\.?)\s*:?\s*\n?\s*(\d{10,14})\b/i) || all.match(/\b(\d{12})\b/);
+  const ref = rm ? rm[1] : null;
+  const failed = /\b(failed|declined|pending|processing)\b/i.test(all) && !/\b(successful|completed|success)\b/i.test(all);
+  const method = /credit card|debit card|\bcard\b/i.test(all) && !/upi/i.test(all) ? "Card" : /neft|imps|rtgs/i.test(all) ? "Bank transfer" : "UPI";
+  let category = "Other";
+  const hay = `${who} ${vpa[0] || ""}`;
+  for (const [re, c] of type === "income" ? SMS_INCOME_CATS : SMS_CATS) if (re.test(hay)) { category = c; break; }
+  return { amount: amount > 0 ? amount : null, type, who, date, method, category, ref, failed, text: lines.join(" · ") };
+}
+window.daybellImageFile = async (type, b64) => {
+  if (!featureOn("money")) { toast("Turn on Money in Settings → Features to add payments"); return; }
+  $("#smsSheet").hidden = true;
+  if (curNote) closeNote();
+  showTab("money");
+  toast("Reading the screenshot…");
+  let data;
+  try {
+    const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    data = await readScreenshot(new Blob([u], { type: type || "image/png" }));
+  } catch (e) { toast("Couldn't read that picture. Try a clear, uncropped screenshot."); return; }
+  $("#toast").hidden = true;
+  const r = parseScreenshot(data.text, data.words);
+  if (!r.amount && !r.who) {
+    openTx(null);
+    $("#txShareHead").textContent = "Couldn't find a payment in that picture";
+    $("#txShareMsg").textContent = "Use a screenshot of the payment's details page, or type the entry in.";
+    $("#txShare").className = "txshare warn"; $("#txShare").hidden = false;
+    return;
+  }
+  fillTxFrom(r, "screenshot", "Read from your screenshot. Wrong? Just change it below.");
 };
+$("#shotPick").onclick = () => { if (NATIVE && NATIVE.openImage) NATIVE.openImage(); else toast("Choosing a picture needs the Dayco app"); };
 
 /* ---------- import a bank / UPI statement (PDF) ----------
    pdf.js (Apache-2.0) is built into the app and loaded only when needed. */
@@ -3680,7 +3901,7 @@ $("#stCancel").onclick = () => { $("#stSheet").hidden = true; stmtPlan = null; s
 $("#stSheet").addEventListener("click", e => { if (e.target.id === "stSheet") $("#stCancel").onclick(); });
 $("#stGo").onclick = () => {
   if (!stmtPlan) return;
-  const added = stmtPlan.add.map(e => ({ id: newId(), kind: "money", type: e.type, amount: e.amount, category: e.category, note: e.note,
+  const added = stmtPlan.add.map(e => ({ id: newId(), kind: "money", type: e.type, amount: e.amount, category: fitCat(e.type, e.category), note: e.type === "income" ? "" : e.note, from: e.type === "income" ? e.note : undefined,
     date: e.date, method: e.method, at: e.at, ref: e.ref || undefined, imported: true }));
   S.money.push(...added);
   const latest = added.map(t => t.date).sort().pop();
