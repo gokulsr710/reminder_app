@@ -31,7 +31,7 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private WebView web;
     private FrameLayout root;
-    private static final int REQ_SAVE = 42, REQ_BACKUP = 43, REQ_RESTORE = 44, REQ_STATEMENT = 45;
+    private static final int REQ_SAVE = 42, REQ_BACKUP = 43, REQ_RESTORE = 44, REQ_STATEMENT = 45, REQ_IMAGE = 46;
     private byte[] pendingFile;
     private String pendingName;
     private String pendingShare; // text shared to Dayco before the page was ready
@@ -213,10 +213,39 @@ public class MainActivity extends Activity {
         try (InputStream in = getContentResolver().openInputStream(uri)) {
             ByteArrayOutputStream buf = new ByteArrayOutputStream();
             byte[] b = new byte[16384]; int n; long total = 0;
-            while ((n = in.read(b)) > 0) { total += n; if (total > 30L * 1024 * 1024) throw new Exception("too big"); buf.write(b, 0, n); }
+            while ((n = in.read(b)) > 0) { total += n; if (total > 150L * 1024 * 1024) throw new Exception("too big"); buf.write(b, 0, n); }
             String text = buf.toString(StandardCharsets.UTF_8.name());
             web.evaluateJavascript("window.daybellRestoreData && window.daybellRestoreData(" + JSONObject.quote(text) + ")", null);
         } catch (Exception e) { backupResult(false, "Couldn't read that file"); }
+    }
+
+    /** Note pictures: pick an image; the page shrinks it and stores it with saveNoteImage. */
+    private void startImage() {
+        Intent i = Build.VERSION.SDK_INT >= 33 ? new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES)
+            : new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+        try { startActivityForResult(i, REQ_IMAGE); }
+        catch (Exception e) {
+            try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), REQ_IMAGE); }
+            catch (Exception e2) { backupResult(false, "Couldn't open the photo picker"); }
+        }
+    }
+    private void deliverImage(Uri uri) {
+        if (uri == null || web == null) return;
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            byte[] b = new byte[16384]; int n; long total = 0;
+            while ((n = in.read(b)) > 0) { total += n; if (total > 25L * 1024 * 1024) throw new Exception("too big"); buf.write(b, 0, n); }
+            String type = getContentResolver().getType(uri);
+            String b64 = android.util.Base64.encodeToString(buf.toByteArray(), android.util.Base64.NO_WRAP);
+            web.evaluateJavascript("window.daybellImageFile && window.daybellImageFile(" + JSONObject.quote(type == null ? "image/jpeg" : type) + "," + JSONObject.quote(b64) + ")", null);
+        } catch (Exception e) { backupResult(false, "Couldn't read that picture (it may be too large)"); }
+    }
+    /** Note pictures live as files in the app's private storage (kept across updates, removed only with the app). */
+    private java.io.File noteImage(String id) {
+        if (id == null || !id.matches("[A-Za-z0-9_-]{1,40}")) return null;
+        java.io.File dir = new java.io.File(getFilesDir(), "note-images");
+        if (!dir.exists()) dir.mkdirs();
+        return new java.io.File(dir, id + ".jpg");
     }
 
     /** Statement import: pick a PDF and hand its bytes to the page, which reads it with the built-in pdf.js. */
@@ -263,6 +292,7 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
         if (req == REQ_STATEMENT) { handleStatement(result, data); return; }
+        if (req == REQ_IMAGE) { if (result == RESULT_OK && data != null) deliverImage(data.getData()); return; }
         if (req == REQ_BACKUP || req == REQ_RESTORE) { handleBackupResult(req, result, data); return; }
         if (req != REQ_SAVE) return;
         byte[] bytes = pendingFile;
@@ -349,6 +379,29 @@ public class MainActivity extends Activity {
             runOnUiThread(MainActivity.this::applyBars);
         }
         @JavascriptInterface public void openStatement() { runOnUiThread(MainActivity.this::startStatement); }
+        @JavascriptInterface public void openImage() { runOnUiThread(MainActivity.this::startImage); }
+        @JavascriptInterface public boolean saveNoteImage(String id, String b64) {
+            java.io.File f = noteImage(id); if (f == null || b64 == null) return false;
+            java.io.File tmp = new java.io.File(f.getPath() + ".tmp");
+            try (OutputStream out = new java.io.FileOutputStream(tmp)) { out.write(android.util.Base64.decode(b64, android.util.Base64.DEFAULT)); }
+            catch (Exception e) { tmp.delete(); return false; }
+            return tmp.renameTo(f);
+        }
+        @JavascriptInterface public String readNoteImage(String id) {
+            java.io.File f = noteImage(id); if (f == null || !f.exists()) return null;
+            try (InputStream in = new java.io.FileInputStream(f)) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream(); byte[] b = new byte[65536]; int n;
+                while ((n = in.read(b)) > 0) out.write(b, 0, n);
+                return android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP);
+            } catch (Exception e) { return null; }
+        }
+        @JavascriptInterface public void deleteNoteImage(String id) { java.io.File f = noteImage(id); if (f != null) f.delete(); }
+        @JavascriptInterface public String listNoteImages() {
+            org.json.JSONArray a = new org.json.JSONArray();
+            java.io.File[] fs = new java.io.File(getFilesDir(), "note-images").listFiles();
+            if (fs != null) for (java.io.File f : fs) if (f.getName().endsWith(".jpg")) a.put(f.getName().replace(".jpg", ""));
+            return a.toString();
+        }
         @JavascriptInterface public String readAsset(String path) { return readPdfAsset(path); }
         @JavascriptInterface public String takeShared() {
             String t = pendingShare; pendingShare = null; return t;
