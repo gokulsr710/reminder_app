@@ -194,6 +194,21 @@ body.noscroll{overflow:hidden}
 .nebar button,.netool button{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:var(--ink)}
 .nebar button.on,.netool button.on{color:var(--task-ink);background:color-mix(in srgb,var(--task) 16%,transparent)}
 .nebar .sp,.netool .sp{flex:1}
+.neimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:4px}
+.neimgs.one{grid-template-columns:1fr}
+.neimgs button{border:0;padding:0;background:var(--sunk);border-radius:12px;overflow:hidden;aspect-ratio:1;display:block}
+.neimgs.one button{aspect-ratio:auto;max-height:360px}
+.neimgs img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.neimgs.one img{object-fit:contain;max-height:360px;background:var(--sunk)}
+.nthumbs{display:flex;gap:4px;margin:-2px -3px 2px;position:relative}
+.nthumbs img{flex:1;min-width:0;height:120px;object-fit:cover;object-position:top;border-radius:10px;background:var(--sunk)}
+.nthumbs em{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font:700 12px var(--body);font-style:normal;padding:2px 7px;border-radius:999px}
+.imgview{position:fixed;inset:0;z-index:28;background:#000;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ivbar{display:flex;align-items:center;padding:6px 8px}
+.ivbar button{width:44px;height:44px;border:0;background:transparent;color:#fff;border-radius:12px;display:grid;place-items:center}
+.ivbar .sp{flex:1}
+.ivbody{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center}
+.ivbody img{max-width:100%;height:auto;display:block;margin:auto}
 .nebody{flex:1;overflow-y:auto;padding:4px max(18px,env(safe-area-inset-right,0px)) 20px max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:6px;max-width:680px;width:100%;margin:0 auto}
 #neTitle{border:0;background:transparent;width:100%;font-family:var(--display);font-size:24px;font-weight:700;padding:6px 0;min-height:0}
 #neText{border:0;background:transparent;font-family:var(--body);font-size:16px;line-height:1.55;resize:none;padding:4px 0;min-height:160px;outline:none;width:100%}
@@ -870,13 +885,18 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
     <div id="anaBody"></div>
   </div>
 </div>
+<div class="imgview" id="imgView" hidden role="dialog" aria-label="Picture">
+  <div class="ivbar"><button id="ivClose" aria-label="Close"></button><span class="sp"></span><button id="ivDel" aria-label="Remove picture from note"></button></div>
+  <div class="ivbody" id="ivBody"><img id="ivImg" alt=""></div>
+</div>
 <div class="neditor" id="noteEditor" hidden role="dialog" aria-label="Note">
   <div class="nebar">
     <button id="neBack" aria-label="Save and go back"></button><span class="sp"></span>
-    <button id="neCheck" aria-label="Checklist"></button><button id="neColor" aria-label="Colour"></button><button id="neLabel" aria-label="Labels"></button><button id="nePin"></button><button id="neMore" aria-label="More options"></button>
+    <button id="neImage" aria-label="Add picture"></button><button id="neCheck" aria-label="Checklist"></button><button id="neColor" aria-label="Colour"></button><button id="neLabel" aria-label="Labels"></button><button id="nePin"></button><button id="neMore" aria-label="More options"></button>
   </div>
   <div class="nepanel" id="nePanel" hidden></div>
   <div class="nebody">
+    <div class="neimgs" id="neImgs" hidden></div>
     <div class="nemeta" id="neMeta"></div>
     <input id="neTitle" placeholder="Title" maxlength="200" aria-label="Title" autocomplete="off">
     <textarea id="neText" placeholder="Note" aria-label="Note text"></textarea>
@@ -1129,6 +1149,7 @@ function loadLocal() {
     const r = JSON.parse(localStorage.getItem(LS) || "null");
     if (r) { S.tasks = r.tasks || []; S.meals = r.meals || []; S.money = r.money || []; S.water = r.water || {}; S.body = r.body || { entries: [] }; if (r.settings && !r.settings.noteLayoutV2) { r.settings.noteLayout = "list"; r.settings.noteLayoutV2 = true; }
     S.notes = (r.notes || []).map(n => { delete n.archived; delete n.reminder; delete n.reminderDone; return n; }); S.myFoods = r.myFoods || {}; S.noteLabels = r.noteLabels || []; Object.assign(S.settings, r.settings || {});
+    S._loaded = true;
     if (!S.settings.fromV1) { S.money.forEach(t => { if (t.type === "income" && !t.from && t.note && (t.ref || t.imported)) { t.from = t.note; t.note = ""; } }); S.settings.fromV1 = true; } }
   } catch (e) {}
 }
@@ -2038,6 +2059,8 @@ $("#setupBody").innerHTML = bodyMarkup(0.55, "mini");
 const NOTE_COLORS = [["default", "Default"], ["red", "Coral"], ["orange", "Peach"], ["yellow", "Sand"], ["green", "Mint"], ["teal", "Sage"],
   ["blue", "Fog"], ["purple", "Storm"], ["pink", "Dusk"], ["brown", "Clay"], ["grey", "Chalk"]];
 const ICON = {
+  image: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>',
+  backW: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
   pin: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 4H6l4-4z"/><path d="M12 14v7"/></svg>',
   pinOn: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 4 4H6l4-4z"/><path d="M12 14v7" fill="none"/></svg>',
   bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
@@ -2055,7 +2078,7 @@ const ICON = {
 };
 let noteSel = null, noteFilter = "notes", noteQuery = "", curNote = null, notePanel = null, noteSaveT = null;
 const noteBody = n => n.checklist ? (n.items || []).map(i => (i.done ? "[x] " : "[ ] ") + i.text).join("\n") : (n.body || "");
-const noteEmpty = n => !(n.title || "").trim() && !(n.checklist ? (n.items || []).some(i => i.text.trim()) : (n.body || "").trim());
+const noteEmpty = n => !(n.images || []).length && !(n.title || "").trim() && !(n.checklist ? (n.items || []).some(i => i.text.trim()) : (n.body || "").trim());
 const noteTitle = n => (n.title || "").trim() || (n.checklist ? ((n.items || [])[0] || {}).text : (n.body || "").split("\n")[0]) || "Untitled note";
 function allLabels() {
   const set = new Set(S.noteLabels || []);
@@ -2078,9 +2101,10 @@ function noteCard(n) {
   } else if ((n.body || "").trim()) body = `<span class="ntext">${esc(n.body.length > 600 ? n.body.slice(0, 600) + "…" : n.body)}</span>`;
   const meta = (n.labels || []).map(l => `<span class="nlab">${esc(l)}</span>`).join("");
   const picked = noteSel && noteSel.has(n.id);
-  return `<button class="ncard nc-${n.color || "default"} ${picked ? "picked" : ""}" data-note="${n.id}" aria-pressed="${picked ? "true" : "false"}">${picked ? '<span class="ncheck"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>' : ""}${n.pinned ? `<span class="npin">${ICON.pinOn}</span>` : ""}${(n.title || "").trim() ? `<b>${esc(n.title)}</b>` : ""}${body}${meta ? `<span class="nmeta">${meta}</span>` : ""}${!(n.title || "").trim() && !body ? `<span class="ntext muted">Empty note</span>` : ""}</button>`;
+  return `<button class="ncard nc-${n.color || "default"} ${picked ? "picked" : ""}" data-note="${n.id}" aria-pressed="${picked ? "true" : "false"}">${picked ? '<span class="ncheck"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>' : ""}${n.pinned ? `<span class="npin">${ICON.pinOn}</span>` : ""}${(n.images || []).length ? `<span class="nthumbs">${n.images.slice(0, 2).map(id => `<img data-img="${esc(id)}" alt="">`).join("")}${n.images.length > 2 ? `<em>+${n.images.length - 2}</em>` : ""}</span>` : ""}${(n.title || "").trim() ? `<b>${esc(n.title)}</b>` : ""}${body}${meta ? `<span class="nmeta">${meta}</span>` : ""}${!(n.title || "").trim() && !body && !(n.images || []).length ? `<span class="ntext muted">Empty note</span>` : ""}</button>`;
 }
 function renderNotes() {
+  setTimeout(hydrateImgs, 0);
   purgeTrash();
   const labels = allLabels();
   if (noteFilter.startsWith("label:") && !labels.includes(noteFilter.slice(6))) noteFilter = "notes";
@@ -2127,6 +2151,70 @@ function openNote(n) {
   requestAnimationFrame(autoGrow);
   if (n._new) setTimeout(() => $("#neText").focus(), 80);
 }
+/* ---------- pictures in notes ----------
+   Each picture is a file in the app's private storage (note-images/<id>.jpg); a note keeps the ids in n.images. */
+const imgCache = new Map();
+function imgURL(id) {
+  if (imgCache.has(id)) return imgCache.get(id);
+  let url = "";
+  try {
+    const b64 = NATIVE && NATIVE.readNoteImage ? NATIVE.readNoteImage(id) : null;
+    if (b64) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); url = URL.createObjectURL(new Blob([u], { type: "image/jpeg" })); }
+  } catch (e) {}
+  if (url) imgCache.set(id, url);
+  return url;
+}
+function hydrateImgs() { document.querySelectorAll("img[data-img]:not([src])").forEach(im => { const u = imgURL(im.dataset.img); if (u) im.src = u; else im.style.visibility = "hidden"; }); }
+function paintNoteImgs() {
+  const ims = (curNote && curNote.images) || [], box = $("#neImgs");
+  box.hidden = !ims.length; box.classList.toggle("one", ims.length === 1);
+  box.innerHTML = ims.map(id => `<button type="button" data-neimg="${esc(id)}" aria-label="Open picture"><img data-img="${esc(id)}" alt=""></button>`).join("");
+  hydrateImgs();
+}
+// shrink to at most 2000 px on the long side (a phone screenshot stays sharp and readable) and save as JPEG
+async function shrinkImage(blob) {
+  const bm = await createImageBitmap(blob);
+  const k = Math.min(1, 2000 / Math.max(bm.width, bm.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bm, 0, 0, c.width, c.height);
+  const out = await new Promise(res => c.toBlob(res, "image/jpeg", 0.85));
+  const buf = new Uint8Array(await out.arrayBuffer()); let bin = "";
+  for (let i = 0; i < buf.length; i += 32768) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+  return { b64: btoa(bin), blob: out };
+}
+window.daybellImageFile = async (type, b64) => {
+  if (!featureOn("notes")) return;
+  let pic;
+  try {
+    const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    pic = await shrinkImage(new Blob([u], { type: type || "image/jpeg" }));
+  } catch (e) { toast("Couldn't open that picture"); return; }
+  const id = "img" + newId();
+  if (!NATIVE || !NATIVE.saveNoteImage || !NATIVE.saveNoteImage(id, pic.b64)) { toast("Couldn't save the picture. Is the phone's storage full?"); return; }
+  imgCache.set(id, URL.createObjectURL(pic.blob));
+  if (!curNote) { showTab("notes"); openNote(null); }  // the app was reopened while picking: put it in a new note
+  (curNote.images = curNote.images || []).push(id);
+  touch(); paintNoteImgs();
+};
+let ivId = null;
+function openImgView(id) { ivId = id; $("#ivImg").src = imgURL(id); $("#imgView").hidden = false; }
+function closeImgView() { $("#imgView").hidden = true; $("#ivImg").removeAttribute("src"); ivId = null; }
+$("#ivClose").onclick = closeImgView;
+$("#ivDel").onclick = () => {
+  const n = curNote, id = ivId; if (!n || !id) return closeImgView();
+  const k = (n.images || []).indexOf(id); if (k < 0) return closeImgView();
+  n.images.splice(k, 1); touch(); paintNoteImgs(); closeImgView();
+  // the file itself is tidied away later, so Undo can bring it back
+  toast("Picture removed", () => { if (!n.images.includes(id)) n.images.splice(k, 0, id); n.edited = Date.now(); saveLocal(); if (curNote === n) paintNoteImgs(); render(); });
+};
+// at start-up, delete picture files no note (including notes in Trash) refers to any more
+function tidyNoteImages() {
+  if (!NATIVE || !NATIVE.listNoteImages || !S._loaded) return;
+  try {
+    const used = new Set(); S.notes.forEach(n => (n.images || []).forEach(id => used.add(id)));
+    JSON.parse(NATIVE.listNoteImages() || "[]").forEach(id => { if (!used.has(id)) NATIVE.deleteNoteImage(id); });
+  } catch (e) {}
+}
 function paintEditor() {
   const n = curNote; if (!n) return;
   const ed = $("#noteEditor");
@@ -2138,6 +2226,7 @@ function paintEditor() {
   if (n.checklist) renderItems();
   $("#neMeta").innerHTML = (n.labels || []).map(l => `<button class="nlab" data-nelabel-rm="${esc(l)}" aria-label="Remove label ${esc(l)} from this note">${ICON.label}${esc(l)} ${ICON.x}</button>`).join("");
   $("#neEdited").textContent = `Edited ${fmtWhen(n.edited || Date.now())}`;
+  paintNoteImgs();
   paintPanel();
 }
 function renderItems(focusId, caretEnd) {
@@ -2256,6 +2345,8 @@ $("#noteEditor").addEventListener("click", e => {
   if (b.id === "neColor") return togglePanel("color");
   if (b.id === "neLabel") return togglePanel("label");
   if (b.id === "neCheck") return setChecklist(!n.checklist);
+  if (b.id === "neImage") { if (NATIVE && NATIVE.openImage) NATIVE.openImage(); else toast("Adding pictures works in the Dayco phone app"); return; }
+  if (b.dataset.neimg) return openImgView(b.dataset.neimg);
   if (b.dataset.ncolor) { n.color = b.dataset.ncolor; touch(); return paintEditor(); }
   if (b.dataset.nldel) return deleteLabel(b.dataset.nldel);
   if (b.dataset.nelabelRm) { n.labels = (n.labels || []).filter(l => l !== b.dataset.nelabelRm); touch(); return paintEditor(); }
@@ -2486,6 +2577,7 @@ function noteAlarmTasks() {
 
 /* Phone Back button: close what's open on top before leaving the app. */
 window.daybellBack = () => {
+  if (!$("#imgView").hidden) { closeImgView(); return true; }
   if (!$("#pwSheet").hidden) { $("#pwSheet").hidden = true; stmtBytes = null; return true; }
   if (!$("#catSheet").hidden) { closeCats(); return true; }
   if (!$("#anaScreen").hidden && [...document.querySelectorAll(".scrim")].every(el => el.hidden)) { closeAnalysis(); return true; }
@@ -2499,7 +2591,8 @@ window.daybellBack = () => {
   if (open.length) { open[open.length - 1].hidden = true; return true; }
   return false;
 };
-["neBack", "neMore", "neCheck", "neColor", "neLabel"].forEach(id => { $("#" + id).innerHTML = ICON[{ neBack: "back", neMore: "more", neCheck: "check", neColor: "palette", neLabel: "label" }[id]]; });
+["neBack", "neMore", "neCheck", "neColor", "neLabel", "neImage"].forEach(id => { $("#" + id).innerHTML = ICON[{ neBack: "back", neMore: "more", neCheck: "check", neColor: "palette", neLabel: "label", neImage: "image" }[id]]; });
+$("#ivClose").innerHTML = ICON.backW; $("#ivDel").innerHTML = ICON.trash.replace('width="18" height="18"', 'width="22" height="22"');
 
 /* ---------- money ---------- */
 const CATS = {
@@ -3811,11 +3904,15 @@ function backupCounts(d) {
   const n = (a, w) => { const c = (a || []).length; return c ? `${c} ${w}${c === 1 ? "" : "s"}` : ""; };
   const waterDays = Object.keys(d.water || {}).filter(k => (d.water[k] || []).length).length;
   return [n(d.tasks, "task"), n((d.notes || []).filter(x => !x.trashed), "note"), n(d.meals, "food entry").replace("entrys", "entries"),
-    n(d.money, "money entry").replace("entrys", "entries"), n((d.body || {}).entries, "weigh-in"), waterDays ? `${waterDays} day${waterDays === 1 ? "" : "s"} of water` : ""]
+    n(d.money, "money entry").replace("entrys", "entries"), n((d.body || {}).entries, "weigh-in"),
+    d.noteImages ? n(Object.keys(d.noteImages), "picture") : n([].concat(...(d.notes || []).map(x => x.images || [])), "picture"), waterDays ? `${waterDays} day${waterDays === 1 ? "" : "s"} of water` : ""]
     .filter(Boolean).join(", ") || "no entries yet";
 }
 $("#backupBtn").onclick = () => {
   const data = {}; BACKUP_KEYS.forEach(k => { data[k] = S[k]; });
+  const pics = {}; let missing = 0;
+  S.notes.forEach(n => (n.images || []).forEach(id => { if (pics[id]) return; const b = NATIVE && NATIVE.readNoteImage ? NATIVE.readNoteImage(id) : null; if (b) pics[id] = b; else missing++; }));
+  if (Object.keys(pics).length) data.noteImages = pics;
   const file = { app: "Dayco", kind: "backup", format: 1, created: new Date().toISOString(), data };
   const name = `Dayco-backup-${today()}.json`;
   if (!NATIVE || !NATIVE.saveBackup) { toast("Backup works in the Dayco phone app"); return; }
@@ -3838,6 +3935,11 @@ window.daybellRestoreData = async text => {
   if (choice !== "restore") return;
   const before = JSON.stringify(Object.fromEntries(BACKUP_KEYS.map(k => [k, S[k]])));
   const keepBackupDate = S.settings.lastBackup;
+  if (file.data.noteImages && NATIVE && NATIVE.saveNoteImage) {
+    let bad = 0;
+    Object.entries(file.data.noteImages).forEach(([id, b64]) => { if (!NATIVE.saveNoteImage(id, b64)) bad++; else imgCache.delete(id); });
+    if (bad) toast(`${bad} picture${bad === 1 ? "" : "s"} couldn't be restored`);
+  }
   const d = file.data, fresh = { tasks: [], meals: [], myFoods: {}, money: [], water: {}, body: { entries: [] }, notes: [], noteLabels: [] };
   Object.keys(fresh).forEach(k => { S[k] = d[k] != null ? d[k] : fresh[k]; });
   S.settings = Object.assign({}, S.settings, d.settings || {}, { lastBackup: keepBackupDate });
@@ -3851,6 +3953,7 @@ window.daybellRestoreData = async text => {
 /* ---------- boot ---------- */
 $("#permFix").onclick = () => { if (NATIVE) NATIVE.openPermissions(); };
 loadLocal();
+tidyNoteImages();
 if (!S.settings.waterSince) S.settings.waterSince = today();
 applyTheme();
 saveLocal();
