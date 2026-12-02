@@ -417,6 +417,65 @@ body.noscroll{overflow:hidden}
 .anasec{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
 .anatx[data-anatx]{cursor:pointer}
 #txSheet{z-index:23}
+/* challenges */
+.chentry{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;margin-top:14px;padding:12px 14px;border:1px solid var(--line);background:var(--surface);border-radius:18px;text-align:left;color:var(--ink);font:inherit}
+.chentry .chic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--task-soft);color:var(--task-ink)}
+.chentry .chic svg{width:44px;height:44px}
+.chentry b{display:block;font:700 15px var(--display)}
+.chentry em{display:block;font-style:normal;font-size:13px;color:var(--muted);line-height:1.35}
+.chentry .chic.ringic{background:transparent}
+.chrep .anacard b{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+#chLen label{text-transform:none;letter-spacing:normal}
+.chentry .chgo{font-size:13px;font-weight:700;color:var(--task-ink);white-space:nowrap}
+#chSheet{z-index:23}
+#chEditBtn{margin-left:auto}
+.chitems{display:grid;gap:8px}
+.chirow{display:grid;grid-template-columns:minmax(0,1fr) 126px 36px;gap:6px;align-items:center}
+.chirow button{height:40px;border:0;background:transparent;color:var(--muted);border-radius:10px;display:grid;place-items:center}
+.chirow input[type=time]:invalid,.chirow input[type=time]:placeholder-shown{color:var(--muted)}
+.chrem{margin:0}
+.chlist{display:grid;gap:8px}
+.chcard{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'nm pc' 'sub sub' 'bar bar';gap:4px 10px;width:100%;padding:12px 14px;border:1px solid var(--line);background:var(--surface);border-radius:16px;text-align:left;color:var(--ink);font:inherit}
+.chcard b{grid-area:nm;font:700 15px var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chcard .pc{grid-area:pc;font-weight:800}
+.chcard em{grid-area:sub;font-style:normal;font-size:12.5px;color:var(--muted)}
+.chcard .bar,.chhab .bar{grid-area:bar;height:6px;background:var(--sunk);border-radius:99px;overflow:hidden;margin-top:4px}
+.chcard .bar s,.chhab .bar s{display:block;height:100%;border-radius:99px;background:var(--task)}
+.chhero{display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;align-items:center;margin:6px 0 4px}
+.chhero .ring{width:118px;height:118px}
+.chhero .big{font:800 20px var(--display)}
+.chhero .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+.chdone{background:var(--task-soft);border-radius:16px;padding:14px 16px;margin:12px 0;display:grid;gap:4px}
+.chdone b{font:800 18px var(--display);color:var(--task-ink)}
+.chdone span{font-size:13.5px;line-height:1.45}
+.chgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.chday{position:relative;aspect-ratio:1;border:0;border-radius:10px;background:var(--sunk);color:var(--ink);font:700 13px var(--body);display:grid;place-items:center;overflow:hidden;padding:0}
+.chday i{position:absolute;inset:0;background:var(--task);opacity:0}
+.chday span{position:relative}
+.chday.l1 i{opacity:.3}.chday.l2 i{opacity:.6}.chday.l3 i{opacity:1}
+.chday.l3 span{color:var(--on-accent)}
+.chday:disabled{opacity:.45;background:transparent;border:1px dashed var(--line)}
+.chday.today{box-shadow:inset 0 0 0 2px var(--task-ink)}
+.chday.sel{outline:2.5px solid var(--ink);outline-offset:1.5px}
+.chkey{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.chkey span{display:flex;align-items:center;gap:5px}
+.chkey i{width:12px;height:12px;border-radius:4px;background:var(--sunk);position:relative;overflow:hidden}
+.chkey i::after{content:"";position:absolute;inset:0;background:var(--task);opacity:var(--o)}
+.chitem{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:transparent;padding:11px 0;text-align:left;color:var(--ink);font:600 15px var(--body)}
+.chitem:first-of-type{border-top:0}
+.chitem .ck{width:28px;height:28px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
+.chitem.on .ck{background:var(--task);border-color:var(--task);color:var(--on-accent)}
+.chitem.on span{color:var(--muted);text-decoration:line-through}
+.chitem em{font-style:normal;font-size:12.5px;color:var(--muted)}
+.chsechead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.chsechead button{border:0;background:transparent;color:var(--task-ink);font:700 13px var(--body);padding:4px 0}
+.chhab{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'nm pc' 'bar bar';gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.chhab:first-of-type{border-top:0}
+.chhab span{grid-area:nm;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chhab b{grid-area:pc}
+.chhab b em{font-style:normal;font-weight:500;color:var(--muted);font-size:12px;margin-left:6px}
+.chacts{display:grid;gap:8px;margin:16px 0 8px}
+.chacts .btn{border-radius:999px}
 .anasec h3{margin:0 0 8px;font:700 15px var(--display)}
 .anatx,.anameter{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
 .anatx:first-of-type,.anameter:first-of-type{border-top:0}
@@ -593,6 +652,7 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
         <div class="stats" id="taskStats"></div>
       </div>
     </div>
+    <button class="chentry" id="chEntry" type="button"></button>
     <div class="week" id="taskWeek"></div>
     <div class="weeklbl"><button class="todaybtn" data-today="task" hidden>Back to today</button></div>
     <div class="sechead"><h2>Schedule</h2><span id="taskCount"></span></div>
@@ -885,6 +945,36 @@ input[type=text],input[type=search],input[type=number],input[type=date],input[ty
     <div id="anaBody"></div>
   </div>
 </div>
+<div class="neditor anascr" id="chScreen" hidden role="dialog" aria-label="Challenges">
+  <div class="nebar"><button id="chBack" aria-label="Back"></button><h2 id="chTitle">Challenges</h2><button id="chEditBtn" aria-label="Edit challenge" hidden></button></div>
+  <div class="anabody" id="chBody"></div>
+</div>
+<div class="scrim" id="chSheet" hidden>
+  <form class="sheet" id="chForm" autocomplete="off" role="dialog" aria-labelledby="chSheetTitle">
+    <h2 id="chSheetTitle">New challenge</h2>
+    <div class="field"><label for="chName">Challenge name</label><input type="text" id="chName" maxlength="40" placeholder="e.g. 30-day fitness" required></div>
+    <div class="field"><label>How many days</label>
+      <div class="leadopts" id="chLen"></div></div>
+    <div class="row">
+      <div class="field"><label for="chDaysIn">Days</label><input type="number" id="chDaysIn" inputmode="numeric" min="2" max="365" required></div>
+      <div class="field"><label for="chStart">Start date</label><input type="date" id="chStart" required></div>
+    </div>
+    <div class="field"><label>Things to do every day</label>
+      <div class="chitems" id="chItems"></div>
+      <button type="button" class="btn small ghost" id="chAddItem" style="justify-self:start">+ Add another</button></div>
+    <div class="set chrem">
+      <div class="srow"><div class="l"><strong>Daily reminder</strong><span>Rings every day of the challenge until you've done everything</span></div>
+        <label class="switch"><input type="checkbox" id="chRemOn" aria-label="Daily reminder"><span></span></label></div>
+      <div class="srow" id="chRemRow"><div class="l"><strong>Reminder time</strong></div><input type="time" id="chRemTime"></div>
+    </div>
+    <p class="note" style="margin:0">Give a thing its own time (optional) to get a separate reminder for it.</p>
+    <div class="actions">
+      <button type="button" class="btn danger" id="chDelete" hidden>Delete</button>
+      <button type="button" class="btn ghost" id="chCancel">Cancel</button>
+      <button type="submit" class="btn primary">Save challenge</button>
+    </div>
+  </form>
+</div>
 <div class="imgview" id="imgView" hidden role="dialog" aria-label="Picture">
   <div class="ivbar"><button id="ivClose" aria-label="Close"></button><span class="sp"></span><button id="ivDel" aria-label="Remove picture from note"></button></div>
   <div class="ivbody" id="ivBody"><img id="ivImg" alt=""></div>
@@ -1122,7 +1212,7 @@ const FEATURES = [
 ];
 
 /* ---------- state ---------- */
-const S = { tasks: [], meals: [], myFoods: {}, money: [], water: {}, body: { entries: [] }, notes: [], noteLabels: [], settings: { kind: "settings", id: "settings", sound: true, voice: true, vibrate: true, lead: 5, goal: 2000, theme: "system", currency: "₹", budget: 0, waterTimes: ["09:00", "12:00", "18:00"], waterRemind: true, waterSound: true, moneySound: true } };
+const S = { tasks: [], meals: [], myFoods: {}, money: [], water: {}, body: { entries: [] }, notes: [], noteLabels: [], challenges: [], settings: { kind: "settings", id: "settings", sound: true, voice: true, vibrate: true, lead: 5, goal: 2000, theme: "system", currency: "₹", budget: 0, waterTimes: ["09:00", "12:00", "18:00"], waterRemind: true, waterSound: true, moneySound: true } };
 const view = { tab: "tasks", taskDay: today(), calDay: today(), month: today().slice(0, 7), waterDay: today() };
 
 /* Repeating tasks: one record holds the schedule, completion is tracked per date. */
@@ -1148,15 +1238,15 @@ function loadLocal() {
   try {
     const r = JSON.parse(localStorage.getItem(LS) || "null");
     if (r) { S.tasks = r.tasks || []; S.meals = r.meals || []; S.money = r.money || []; S.water = r.water || {}; S.body = r.body || { entries: [] }; if (r.settings && !r.settings.noteLayoutV2) { r.settings.noteLayout = "list"; r.settings.noteLayoutV2 = true; }
-    S.notes = (r.notes || []).map(n => { delete n.archived; delete n.reminder; delete n.reminderDone; return n; }); S.myFoods = r.myFoods || {}; S.noteLabels = r.noteLabels || []; Object.assign(S.settings, r.settings || {});
+    S.notes = (r.notes || []).map(n => { delete n.archived; delete n.reminder; delete n.reminderDone; return n; }); S.myFoods = r.myFoods || {}; S.noteLabels = r.noteLabels || []; S.challenges = r.challenges || []; Object.assign(S.settings, r.settings || {});
     S._loaded = true;
     if (!S.settings.fromV1) { S.money.forEach(t => { if (t.type === "income" && !t.from && t.note && (t.ref || t.imported)) { t.from = t.note; t.note = ""; } }); S.settings.fromV1 = true; } }
   } catch (e) {}
 }
 const NATIVE = window.DaybellNative || null;
 function saveLocal() {
-  try { localStorage.setItem(LS, JSON.stringify({ tasks: S.tasks, meals: S.meals, money: S.money, water: S.water, body: S.body, notes: S.notes, noteLabels: S.noteLabels, myFoods: S.myFoods, settings: S.settings })); } catch (e) {}
-  if (NATIVE) try { NATIVE.sync(JSON.stringify({ tasks: (featureOn("tasks") ? S.tasks : []).concat(featureOn("water") ? waterAlarmTasks() : [], featureOn("body") ? bodyAlarmTasks() : [], featureOn("notes") ? noteAlarmTasks() : []), settings: S.settings })); } catch (e) {}
+  try { localStorage.setItem(LS, JSON.stringify({ tasks: S.tasks, meals: S.meals, money: S.money, water: S.water, body: S.body, notes: S.notes, noteLabels: S.noteLabels, challenges: S.challenges, myFoods: S.myFoods, settings: S.settings })); } catch (e) {}
+  if (NATIVE) try { NATIVE.sync(JSON.stringify({ tasks: (featureOn("tasks") ? S.tasks : []).concat(featureOn("water") ? waterAlarmTasks() : [], featureOn("body") ? bodyAlarmTasks() : [], featureOn("notes") ? noteAlarmTasks() : [], featureOn("tasks") ? challengeAlarmTasks() : []), settings: S.settings })); } catch (e) {}
 }
 /* Actions taken on the Android alarm screen while the app was closed. */
 let openWeighAfterResume = false;
@@ -1168,6 +1258,7 @@ function applyPending() {
     if (a.type !== "done") return;
     if (a.id === "body-weighin") { openWeighAfterResume = true; return; }
     if (String(a.id).startsWith("note-")) { const n = S.notes.find(x => x.id === a.id.slice(5)); if (n) { n.reminderDone = true; saveLocal(); } return; }
+    if (String(a.id).startsWith("chal-")) { chFromAlarm(a.id, a.day); return; }
     if (String(a.id).startsWith("water-")) { const tm = a.id.slice(6, 8) + ":" + a.id.slice(8, 10); setWater(a.day, tm, true); return; }
     const t = S.tasks.find(x => x.id === a.id); if (!t) return;
     const c = plain(t);
@@ -1187,7 +1278,7 @@ function refreshPerms() {
   $("#permText").textContent = missing.length ? "Allow " + missing.join(", ") + " so alarms ring when the app is closed" : "All set. Alarms ring even when the app is closed.";
   $("#permFix").hidden = !missing.length;
 }
-window.daybellResume = () => { applyPending(); render(); refreshPerms(); if (openWeighAfterResume) { openWeighAfterResume = false; if (featureOn("body")) { showTab("body"); openWeigh(null); } } };
+window.daybellResume = () => { applyPending(); render(); refreshPerms(); if (openChallengeAfterResume) { const id = openChallengeAfterResume; openChallengeAfterResume = null; if (featureOn("tasks")) { showTab("tasks"); openChallenges(id); } } if (openWeighAfterResume) { openWeighAfterResume = false; if (featureOn("body")) { showTab("body"); openWeigh(null); } } };
 
 const listFor = kind => kind === "task" ? S.tasks : kind === "meal" ? S.meals : S.money;
 function plain(o) { return JSON.parse(JSON.stringify(o)); }
@@ -1320,13 +1411,14 @@ function renderCal() {
 }
 
 function render() {
-  if (view.tab === "tasks") renderTasks();
+  if (view.tab === "tasks") { renderTasks(); renderChEntry(); }
   if (view.tab === "cal") renderCal();
   if (view.tab === "money") renderMoney();
   if (view.tab === "water") renderWater();
   if (view.tab === "body") renderBody();
   if (view.tab === "notes") renderNotes();
-  if (typeof renderAnalysis === "function" && !$("#anaScreen").hidden) renderAnalysis(); // keep Analysis in step after an edit or delete
+  if (typeof renderAnalysis === "function" && !$("#anaScreen").hidden) renderAnalysis();
+  if (!$("#chScreen").hidden) renderChallenge(); // keep Analysis in step after an edit or delete
 }
 
 const featureOn = id => (S.settings.features || {})[id] !== false;
@@ -2580,6 +2672,7 @@ window.daybellBack = () => {
   if (!$("#imgView").hidden) { closeImgView(); return true; }
   if (!$("#pwSheet").hidden) { $("#pwSheet").hidden = true; stmtBytes = null; return true; }
   if (!$("#catSheet").hidden) { closeCats(); return true; }
+  if (!$("#chScreen").hidden && [...document.querySelectorAll(".scrim")].every(el => el.hidden)) { chBack(); return true; }
   if (!$("#anaScreen").hidden && [...document.querySelectorAll(".scrim")].every(el => el.hidden)) { closeAnalysis(); return true; }
   if (!$("#stSheet").hidden) { $("#stCancel").onclick(); return true; }
   if (!$("#typeSheet").hidden) { endTyped(false); return true; }
@@ -2593,6 +2686,235 @@ window.daybellBack = () => {
 };
 ["neBack", "neMore", "neCheck", "neColor", "neLabel", "neImage"].forEach(id => { $("#" + id).innerHTML = ICON[{ neBack: "back", neMore: "more", neCheck: "check", neColor: "palette", neLabel: "label", neImage: "image" }[id]]; });
 $("#ivClose").innerHTML = ICON.backW; $("#ivDel").innerHTML = ICON.trash.replace('width="18" height="18"', 'width="22" height="22"');
+
+/* ---------- challenges ----------
+   An N-day challenge holds a few things to do every day. Ticks are kept per date in c.log,
+   so editing the list never loses past days. Reminders ride on the native alarm scheduler. */
+const TROPHY = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>';
+const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+const CH_LENGTHS = [7, 14, 21, 30, 60, 90];
+const daysBetween = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
+const chEnd = c => addDays(c.start, c.days - 1);
+const chDays = c => Array.from({ length: c.days }, (_, i) => addDays(c.start, i));
+const chOver = c => today() > chEnd(c);
+const chDoneOn = (c, d) => ((c.log || {})[d] || []).filter(id => c.items.some(i => i.id === id));
+const chDayNo = (c, d = today()) => d < c.start ? 0 : Math.min(c.days, daysBetween(c.start, d) + 1);
+const chPct = x => Math.round(x * 100) + "%";
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+function chStats(c) {
+  const t = today(), n = c.items.length;
+  const upto = chDays(c).filter(d => d <= t);                    // days so far (every day once it's over)
+  const cnt = d => chDoneOn(c, d).length;
+  const isPerfect = d => n && cnt(d) >= n;
+  const done = upto.reduce((s, d) => s + cnt(d), 0);
+  let best = 0, run = 0; upto.forEach(d => { run = isPerfect(d) ? run + 1 : 0; best = Math.max(best, run); });
+  let cur = 0;
+  for (let i = upto.length - 1; i >= 0; i--) { if (isPerfect(upto[i])) cur++; else if (upto[i] === t) continue; else break; } // today still open doesn't break it
+  const habits = c.items.map(it => { const k = upto.filter(d => ((c.log || {})[d] || []).includes(it.id)).length; return { id: it.id, title: it.title, done: k, pct: upto.length ? k / upto.length : 0 }; });
+  return { upto, done, possible: upto.length * n, pct: upto.length && n ? done / (upto.length * n) : 0,
+    perfect: upto.filter(isPerfect).length, zero: upto.filter(d => d < t && !cnt(d)).length, best, cur, habits, frac: d => n ? cnt(d) / n : 0 };
+}
+
+function challengeAlarmTasks() {
+  const out = [];
+  (S.challenges || []).forEach(c => {
+    if (chOver(c) || !c.items.length) return;
+    const all = {}, per = {};
+    Object.keys(c.log || {}).forEach(d => { const ids = chDoneOn(c, d); if (ids.length >= c.items.length) all[d] = true; ids.forEach(id => { (per[id] = per[id] || {})[d] = true; }); });
+    if (c.remind) out.push({ id: `chal-${c.id}`, title: `${c.name}: ${plural(c.items.length, "thing")} to do today`, date: c.start, time: c.remind, lead: 0, repeat: "daily", until: chEnd(c), doneDates: all });
+    c.items.forEach(it => { if (it.time) out.push({ id: `chal-${c.id}-${it.id}`, title: `${c.name}: ${it.title}`.slice(0, 90), date: c.start, time: it.time, lead: 0, repeat: "daily", until: chEnd(c), doneDates: per[it.id] || {} }); });
+  });
+  return out;
+}
+function chToggle(c, day, itemId, on) {
+  c.log = c.log || {};
+  const set = new Set(c.log[day] || []);
+  if (on == null) on = !set.has(itemId);
+  on ? set.add(itemId) : set.delete(itemId);
+  if (set.size) c.log[day] = [...set]; else delete c.log[day];
+}
+/* "Done" pressed on the alarm screen while the app was closed */
+function chFromAlarm(id, day) {
+  const [, cid, iid] = String(id).split("-");
+  const c = (S.challenges || []).find(x => x.id === cid); if (!c) return;
+  if (iid) chToggle(c, day, iid, true); else openChallengeAfterResume = cid;
+  saveLocal();
+}
+let openChallengeAfterResume = null;
+
+let ch = { id: null, day: null };
+function renderChEntry() {
+  const el = $("#chEntry"); if (!el) return;
+  const t = today(), act = (S.challenges || []).filter(c => !chOver(c)).sort((a, b) => a.start.localeCompare(b.start)), c = act[0];
+  if (!c) {
+    el.innerHTML = `<span class="chic">${TROPHY}</span><span><b>Challenge</b><em>${S.challenges.length ? "See past challenges or start a new one" : "Do a few things every day for 30 days"}</em></span><span class="chgo">${S.challenges.length ? "Open" : "Start"} ›</span>`;
+    return;
+  }
+  const n = c.items.length, d = chDoneOn(c, t).length, pct = n ? d / n : 0, R = 18, C = 2 * Math.PI * R;
+  const sub = t < c.start ? `Starts ${dayLabel(c.start).rel === "Tomorrow" ? "tomorrow" : dayLabel(c.start).date}` : `Day ${chDayNo(c)} of ${c.days} · ${d} of ${n} done today`;
+  el.innerHTML = `<span class="chic ringic"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${R}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="22" cy="22" r="${R}" fill="none" stroke="var(--task)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}" transform="rotate(-90 22 22)"/>${pct >= 1 ? `<path d="m15.5 22.5 4.5 4.5 8.5-9" fill="none" stroke="var(--task-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : ""}</svg></span>
+    <span><b>${esc(c.name)}</b><em>${esc(sub)}${act.length > 1 ? ` · +${act.length - 1} more` : ""}</em></span><span class="chgo">${t >= c.start && d < n ? "Mark done" : "Open"} ›</span>`;
+}
+function openChallenges(id) {
+  const act = (S.challenges || []).filter(c => !chOver(c));
+  ch = { id: id || (act.length === 1 ? act[0].id : null), day: null };
+  renderChallenge();
+  $("#chScreen").hidden = false; document.body.classList.add("noscroll");
+  $("#chBody").scrollTop = 0;
+}
+function closeChallenges() { $("#chScreen").hidden = true; document.body.classList.remove("noscroll"); renderChEntry(); }
+
+function chCard(c) {
+  const st = chStats(c), t = today(), over = chOver(c);
+  const sub = over ? `Finished · ${dayLabel(c.start).date} – ${dayLabel(chEnd(c)).date}` : t < c.start ? `${c.days} days · starts ${dayLabel(c.start).date}` : `Day ${chDayNo(c)} of ${c.days} · ${plural(c.items.length, "thing")} a day`;
+  return `<button class="chcard" data-chopen="${c.id}"><b>${esc(c.name)}</b><span class="pc num">${st.upto.length ? chPct(st.pct) : "–"}</span><em>${esc(sub)}</em><span class="bar"><s style="width:${st.pct * 100}%"></s></span></button>`;
+}
+function renderChallenge() {
+  const body = $("#chBody"), c = (S.challenges || []).find(x => x.id === ch.id);
+  $("#chTitle").textContent = c ? c.name : "Challenges";
+  $("#chEditBtn").hidden = !c;
+  if (!c) {
+    const act = S.challenges.filter(x => !chOver(x)).sort((a, b) => a.start.localeCompare(b.start)), old = S.challenges.filter(chOver).sort((a, b) => b.start.localeCompare(a.start));
+    body.innerHTML = `<div class="chacts"><button class="btn primary" data-chnew="1">+ New challenge</button></div>
+      ${S.challenges.length ? "" : `<div class="empty"><strong>No challenges yet</strong>Pick a number of days (like 30), add the things you want to do every day, and Dayco reminds you daily. Tick them off and see how well you're doing.</div>`}
+      ${act.length ? `<div class="sechead"><h2>Going on</h2></div><div class="chlist">${act.map(chCard).join("")}</div>` : ""}
+      ${old.length ? `<div class="sechead"><h2>Finished</h2><span>Tap for the full report</span></div><div class="chlist">${old.map(chCard).join("")}</div>` : ""}`;
+    return;
+  }
+  const t = today(), over = chOver(c), st = chStats(c), end = chEnd(c), last = over ? end : t, n = c.items.length;
+  if (!ch.day || ch.day < c.start || ch.day > last) ch.day = t < c.start ? null : last;
+  const ringEl = document.createElement("div"); ringEl.className = "ring";
+  ring(ringEl, st.pct, "var(--task-ink)", st.upto.length ? `${Math.round(st.pct * 100)}<span>%</span>` : "–");
+  const left = daysBetween(t, end);
+  const head = t < c.start ? `Starts in ${plural(daysBetween(t, c.start), "day")}` : over ? "Challenge complete" : `Day ${chDayNo(c)} of ${c.days}`;
+  const sub = `${dayLabel(c.start).date} – ${dayLabel(end).date}` + (t < c.start ? "" : over ? "" : left ? ` · ${plural(left, "day")} left` : " · last day!");
+  // day grid
+  const grid = chDays(c).map((d, i) => {
+    const fut = d > t, f = st.frac(d), lv = f >= 1 ? 3 : f >= .5 ? 2 : f > 0 ? 1 : 0, k = chDoneOn(c, d).length;
+    return `<button class="chday l${fut ? 0 : lv} ${d === ch.day ? "sel" : ""} ${d === t ? "today" : ""}" data-chday="${d}" ${fut ? "disabled" : ""} aria-label="Day ${i + 1}, ${esc(dayLabel(d).date)}${fut ? "" : `: ${k} of ${n} done`}"><i></i><span class="num">${i + 1}</span></button>`;
+  }).join("");
+  const dl = ch.day && dayLabel(ch.day), dayDone = ch.day ? chDoneOn(c, ch.day) : [];
+  const check = ch.day ? `<div class="anasec"><div class="chsechead"><h3>Day ${chDayNo(c, ch.day)} · ${esc(dl.rel === "Today" || dl.rel === "Yesterday" ? dl.rel : dl.date)}</h3>${n ? `<button data-chall="${dayDone.length >= n ? 0 : 1}">${dayDone.length >= n ? "Clear all" : "Mark all done"}</button>` : ""}</div>
+    ${c.items.map(it => { const on = dayDone.includes(it.id); return `<button class="chitem ${on ? "on" : ""}" data-chitem="${it.id}" aria-pressed="${on}"><i class="ck">${CHECK}</i><span>${esc(it.title)}</span><em class="num">${it.time ? fmtTime(it.time) : ""}</em></button>`; }).join("") || `<p class="anahint">Nothing to do yet. Tap Edit to add things.</p>`}</div>` : "";
+  const cards = `<div class="anacards">
+    <div class="anacard"><span>${over ? "Completed" : "Completed so far"}</span><b class="num">${chPct(st.pct)}</b><em>${st.done} of ${st.possible} ticks</em></div>
+    <div class="anacard"><span>Perfect days</span><b class="num">${st.perfect}<small style="font-size:13px;color:var(--muted)"> / ${st.upto.length}</small></b><em>everything done</em></div>
+    <div class="anacard"><span>Current streak</span><b class="num">${plural(over ? 0 : st.cur, "day")}</b><em>perfect days in a row</em></div>
+    <div class="anacard"><span>Best streak</span><b class="num">${plural(st.best, "day")}</b><em>longest run</em></div></div>`;
+  const habits = n ? `<div class="anasec"><h3>Each thing</h3>${st.habits.slice().sort((a, b) => b.pct - a.pct).map(h => `<div class="chhab"><span>${esc(h.title)}</span><b class="num">${chPct(h.pct)}<em>${h.done} of ${plural(st.upto.length, "day")}</em></b><span class="bar"><s style="width:${h.pct * 100}%"></s></span></div>`).join("")}</div>` : "";
+  body.innerHTML = `<div class="chhero">${ringEl.outerHTML}<div><div class="big">${esc(head)}</div><div class="sub">${esc(sub)}</div></div></div>
+    ${over ? chReport(c, st) : ""}
+    ${t >= c.start ? `<div class="anasec"><h3>${c.days} days</h3><div class="chgrid">${grid}</div>
+      <div class="chkey"><span><i style="--o:0"></i>None</span><span><i style="--o:.3"></i>Some</span><span><i style="--o:.6"></i>Half or more</span><span><i style="--o:1"></i>All done</span></div>
+      <p class="anahint" style="margin-bottom:0">Tap a day to tick things you did on that day.</p></div>` : `<div class="anasec"><h3>Every day you'll do</h3>${c.items.map(it => `<div class="chhab"><span>${esc(it.title)}</span><b class="num">${it.time ? fmtTime(it.time) : ""}</b></div>`).join("")}</div>`}
+    ${check}
+    ${t >= c.start ? cards + habits : ""}
+    <div class="chacts">${over ? `<button class="btn primary" data-chagain="1">Start this challenge again</button>` : ""}<button class="btn danger" data-chdel="1">Delete challenge</button></div>`;
+}
+/* Full report when the last day has passed */
+function chReport(c, st) {
+  const p = st.pct;
+  const verdict = p >= .9 ? ["Outstanding!", "You kept almost every promise. That's a real habit now."]
+    : p >= .75 ? ["Great job!", "You did most of it, most days. Keep it going."]
+    : p >= .5 ? ["Good effort", "You did more than half. A shorter or easier list could help next time."]
+    : ["Keep at it", "This one was hard. Try fewer things, or a shorter challenge, and build up."];
+  const weeks = [];
+  for (let i = 0; i < c.days; i += 7) { const ds = chDays(c).slice(i, i + 7); const v = ds.reduce((s, d) => s + st.frac(d), 0) / ds.length; weeks.push([i / 7 + 1, ds.length, v]); }
+  const wd = {}; st.upto.forEach(d => { const k = parseYmd(d).getDay(); (wd[k] = wd[k] || [0, 0]); wd[k][0] += st.frac(d); wd[k][1]++; });
+  const wdl = Object.entries(wd).map(([k, [s, m]]) => [+k, s / m]).sort((a, b) => b[1] - a[1]);
+  const wname = k => new Date(2024, 0, 7 + k).toLocaleDateString(undefined, { weekday: "long" });
+  const hs = st.habits.slice().sort((a, b) => b.pct - a.pct), top = hs[0], low = hs[hs.length - 1];
+  return `<div class="chdone"><b>${esc(verdict[0])} ${chPct(p)} done</b><span>${esc(verdict[1])}</span></div>
+    <div class="anacards chrep">
+      <div class="anacard"><span>Days with nothing done</span><b class="num">${st.zero}</b><em>of ${c.days} days</em></div>
+      <div class="anacard"><span>Days with something done</span><b class="num">${c.days - st.zero}</b><em>${chPct((c.days - st.zero) / c.days)} of the days</em></div>
+      ${top && hs.length > 1 ? `<div class="anacard"><span>Strongest</span><b>${esc(top.title)}</b><em class="num">${chPct(top.pct)} of days</em></div>
+      <div class="anacard"><span>Needs work</span><b>${esc(low.title)}</b><em class="num">${chPct(low.pct)} of days</em></div>` : ""}
+      ${wdl.length > 1 ? `<div class="anacard"><span>Best day of the week</span><b>${esc(wname(wdl[0][0]))}</b><em class="num">${chPct(wdl[0][1])} done</em></div>
+      <div class="anacard"><span>Hardest day</span><b>${esc(wname(wdl[wdl.length - 1][0]))}</b><em class="num">${chPct(wdl[wdl.length - 1][1])} done</em></div>` : ""}
+    </div>
+    <div class="anasec"><h3>Week by week</h3>${weeks.map(([w, len, v]) => `<div class="chhab"><span>Week ${w}${len < 7 ? ` (${plural(len, "day")})` : ""}</span><b class="num">${chPct(v)}</b><span class="bar"><s style="width:${v * 100}%"></s></span></div>`).join("")}</div>`;
+}
+
+/* editor */
+let chEditing = null;
+function chItemRow(it) {
+  return `<div class="chirow" data-id="${esc(it.id)}"><input type="text" maxlength="60" placeholder="e.g. 20 push-ups" value="${esc(it.title || "")}" aria-label="Thing to do"><input type="time" value="${esc(it.time || "")}" aria-label="Its own reminder time (optional)"><button type="button" data-chirm aria-label="Remove">${ICON.trash}</button></div>`;
+}
+function paintChLen(v) {
+  $("#chLen").innerHTML = CH_LENGTHS.map(d => `<label><input type="radio" name="chLen" value="${d}" ${+v === d ? "checked" : ""}><span>${d} days</span></label>`).join("");
+  $("#chDaysIn").value = v;
+}
+function openChEditor(c, copyFrom) {
+  chEditing = c || null;
+  const src = c || copyFrom || { name: "", days: 30, start: today(), items: [], remind: "08:00" };
+  $("#chSheetTitle").textContent = c ? "Edit challenge" : "New challenge";
+  $("#chName").value = src.name; paintChLen(src.days);
+  $("#chStart").value = copyFrom ? today() : src.start;
+  const items = src.items.length ? src.items.map(i => copyFrom ? { title: i.title, time: i.time, id: newId() } : i) : [{ id: newId() }, { id: newId() }, { id: newId() }];
+  $("#chItems").innerHTML = items.map(chItemRow).join("");
+  $("#chRemOn").checked = !!src.remind || !c; $("#chRemTime").value = src.remind || "08:00";
+  $("#chRemRow").hidden = !$("#chRemOn").checked;
+  $("#chDelete").hidden = !c;
+  $("#chSheet").hidden = false;
+  if (!c && !copyFrom) setTimeout(() => $("#chName").focus(), 60);
+}
+$("#chLen").addEventListener("change", e => { if (e.target.name === "chLen") $("#chDaysIn").value = e.target.value; });
+$("#chDaysIn").addEventListener("input", () => document.querySelectorAll('#chLen input').forEach(r => { r.checked = +r.value === +$("#chDaysIn").value; }));
+$("#chRemOn").onchange = () => { $("#chRemRow").hidden = !$("#chRemOn").checked; };
+$("#chAddItem").onclick = () => { $("#chItems").insertAdjacentHTML("beforeend", chItemRow({ id: newId() })); const ins = $("#chItems").querySelectorAll('input[type=text]'); ins[ins.length - 1].focus(); };
+$("#chItems").addEventListener("click", e => { const b = e.target.closest("[data-chirm]"); if (b) b.closest(".chirow").remove(); });
+$("#chCancel").onclick = () => { $("#chSheet").hidden = true; };
+$("#chForm").onsubmit = e => {
+  e.preventDefault();
+  const items = [...$("#chItems").querySelectorAll(".chirow")].map(r => { const [a, b] = r.querySelectorAll("input"); return { id: r.dataset.id || newId(), title: a.value.trim(), time: b.value || "" }; }).filter(i => i.title);
+  if (!items.length) return toast("Add at least one thing to do every day");
+  const days = Math.round(+$("#chDaysIn").value);
+  if (!(days >= 2 && days <= 365)) return toast("Pick between 2 and 365 days");
+  const fields = { name: $("#chName").value.trim() || `${days}-day challenge`, days, start: $("#chStart").value || today(), items, remind: $("#chRemOn").checked ? ($("#chRemTime").value || "08:00") : "" };
+  if (chEditing) Object.assign(chEditing, fields);
+  else { const c = Object.assign({ id: newId(), log: {}, created: Date.now() }, fields); S.challenges.push(c); ch = { id: c.id, day: null }; }
+  $("#chSheet").hidden = true;
+  saveLocal(); renderChallenge(); renderChEntry();
+  if ($("#chScreen").hidden) openChallenges(ch.id);
+  toast(chEditing ? "Challenge saved" : "Challenge started. Dayco will remind you every day.");
+};
+function chDeleteNow(c) {
+  const idx = S.challenges.indexOf(c); if (idx < 0) return;
+  S.challenges.splice(idx, 1); ch = { id: null, day: null };
+  $("#chSheet").hidden = true; saveLocal(); renderChallenge(); renderChEntry();
+  toast("Challenge deleted", () => { S.challenges.splice(idx, 0, c); ch = { id: c.id, day: null }; saveLocal(); renderChallenge(); renderChEntry(); });
+}
+$("#chDelete").onclick = () => { if (chEditing) chDeleteNow(chEditing); };
+$("#chEntry").onclick = () => openChallenges();
+$("#chBack").innerHTML = ICON.back;
+$("#chEditBtn").innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+$("#chEditBtn").onclick = () => { const c = S.challenges.find(x => x.id === ch.id); if (c) openChEditor(c); };
+function chBack() {
+  const many = S.challenges.length > 1 || !S.challenges.some(c => !chOver(c));
+  if (ch.id && many) { ch = { id: null, day: null }; renderChallenge(); $("#chBody").scrollTop = 0; } else closeChallenges();
+}
+$("#chBack").onclick = chBack;
+$("#chBody").addEventListener("click", e => {
+  const b = e.target.closest("[data-chnew],[data-chopen],[data-chday],[data-chitem],[data-chall],[data-chagain],[data-chdel]"); if (!b) return;
+  const c = S.challenges.find(x => x.id === ch.id);
+  if (b.dataset.chnew) return openChEditor(null);
+  if (b.dataset.chopen) { ch = { id: b.dataset.chopen, day: null }; renderChallenge(); $("#chBody").scrollTop = 0; return; }
+  if (!c) return;
+  if (b.dataset.chday) { ch.day = b.dataset.chday; return renderChallenge(); }
+  if (b.dataset.chitem) {
+    const on = !chDoneOn(c, ch.day).includes(b.dataset.chitem);
+    chToggle(c, ch.day, b.dataset.chitem, on); saveLocal(); renderChallenge(); renderChEntry();
+    if (on && chDoneOn(c, ch.day).length === c.items.length) toast(ch.day === today() ? "All done for today!" : "That day is complete");
+    return;
+  }
+  if (b.dataset.chall) { c.items.forEach(it => chToggle(c, ch.day, it.id, b.dataset.chall === "1")); saveLocal(); renderChallenge(); renderChEntry(); return; }
+  if (b.dataset.chagain) return openChEditor(null, c);
+  if (b.dataset.chdel) {
+    return askScope("Delete this challenge?", `“${c.name}” and all its ticks will be removed.`, [["del", "Delete challenge", "dangertxt"]]).then(r => { if (r === "del") chDeleteNow(c); });
+  }
+});
 
 /* ---------- money ---------- */
 const CATS = {
@@ -3894,7 +4216,7 @@ $("#pwCancel").onclick = () => { $("#pwSheet").hidden = true; stmtBytes = null; 
 $("#stmtBtn").onclick = () => { if (NATIVE && NATIVE.openStatement) NATIVE.openStatement(); else toast("Statement import works in the Dayco phone app"); };
 
 /* ---------- backup & restore ---------- */
-const BACKUP_KEYS = ["tasks", "meals", "myFoods", "money", "water", "body", "notes", "noteLabels", "settings"];
+const BACKUP_KEYS = ["tasks", "meals", "myFoods", "money", "water", "body", "notes", "noteLabels", "challenges", "settings"];
 function paintBackupInfo() {
   const lb = S.settings.lastBackup;
   $("#backupInfo").textContent = lb ? `Last backup: ${new Date(lb).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}`
@@ -3905,7 +4227,7 @@ function backupCounts(d) {
   const waterDays = Object.keys(d.water || {}).filter(k => (d.water[k] || []).length).length;
   return [n(d.tasks, "task"), n((d.notes || []).filter(x => !x.trashed), "note"), n(d.meals, "food entry").replace("entrys", "entries"),
     n(d.money, "money entry").replace("entrys", "entries"), n((d.body || {}).entries, "weigh-in"),
-    d.noteImages ? n(Object.keys(d.noteImages), "picture") : n([].concat(...(d.notes || []).map(x => x.images || [])), "picture"), waterDays ? `${waterDays} day${waterDays === 1 ? "" : "s"} of water` : ""]
+    d.noteImages ? n(Object.keys(d.noteImages), "picture") : n([].concat(...(d.notes || []).map(x => x.images || [])), "picture"), waterDays ? `${waterDays} day${waterDays === 1 ? "" : "s"} of water` : "", n(d.challenges, "challenge")]
     .filter(Boolean).join(", ") || "no entries yet";
 }
 $("#backupBtn").onclick = () => {
@@ -3940,7 +4262,7 @@ window.daybellRestoreData = async text => {
     Object.entries(file.data.noteImages).forEach(([id, b64]) => { if (!NATIVE.saveNoteImage(id, b64)) bad++; else imgCache.delete(id); });
     if (bad) toast(`${bad} picture${bad === 1 ? "" : "s"} couldn't be restored`);
   }
-  const d = file.data, fresh = { tasks: [], meals: [], myFoods: {}, money: [], water: {}, body: { entries: [] }, notes: [], noteLabels: [] };
+  const d = file.data, fresh = { tasks: [], meals: [], myFoods: {}, money: [], water: {}, body: { entries: [] }, notes: [], noteLabels: [], challenges: [] };
   Object.keys(fresh).forEach(k => { S[k] = d[k] != null ? d[k] : fresh[k]; });
   S.settings = Object.assign({}, S.settings, d.settings || {}, { lastBackup: keepBackupDate });
   saveLocal(); applyTheme(); applyFeatures(); syncSettingsUI(); showTab("set");
