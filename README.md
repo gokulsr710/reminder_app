@@ -79,6 +79,8 @@ keyPassword=...
 
 Without that file, `assembleRelease` produces an unsigned APK, which Android won't install. Use `gradle assembleDebug` for a test build instead. An update only installs over the existing app when it is signed with the same key as `apk/Dayco.apk`. Keep that key safe: without it you'd have to uninstall the app, which deletes its data.
 
+The signing key changed in version 4.9 (the earlier one was lost). Certificate SHA-256 of the current key: `cb868e571535df019f0b053e64fffa82b14eb4eefc854f20877547719af3095f`. Moving from 4.8 or older: in the old app use **Settings → Back up**, uninstall it, install 4.9, then **Settings → Restore**.
+
 ## Third-party software
 
 Dayco includes [pdf.js](https://github.com/mozilla/pdf.js) 3.11.174 by Mozilla (Apache License 2.0, see `android/app/src/main/assets/pdfjs/LICENSE`) for reading statements, and the Bricolage Grotesque and Figtree fonts (SIL Open Font License).
